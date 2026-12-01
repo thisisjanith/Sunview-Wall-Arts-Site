@@ -103,7 +103,7 @@ export default function ArtworkEdit() {
         </div>
         <div className="flex gap-2">
           {!isNew && slug && draft.published && (
-            <a href={`/art/${slug}`} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
+            <a href={`/artwork/${slug}`} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
               <ExternalLink className="size-4" /> {t('View')}
             </a>
           )}

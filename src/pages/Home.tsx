@@ -246,7 +246,7 @@ function Visualiser() {
             <p className="text-ivory/70">
               <span className="font-display text-xl text-ivory">{art.title}</span> · {layout.name} · {size.w} × {size.h} in
             </p>
-            <Link to={`/art/${art.slug}`} className="link-underline text-gold-light">
+            <Link to={`/artwork/${art.slug}`} className="link-underline text-gold-light">
               Customise this piece →
             </Link>
           </div>
@@ -295,7 +295,7 @@ function LifestyleStrip() {
       <SectionHeading eyebrow="Seen on walls" title="Spaces we've" script="transformed" />
       <div className="mt-14 flex w-max animate-[marquee_70s_linear_infinite] gap-4 hover:[animation-play-state:paused]">
         {row.map(({ u, a }, i) => (
-          <Link key={i} to={`/art/${a.slug}`} className="group relative block h-64 w-80 shrink-0 overflow-hidden rounded-2xl sm:h-80 sm:w-[25rem]" aria-hidden={i >= rooms.length} tabIndex={i >= rooms.length ? -1 : 0}>
+          <Link key={i} to={`/artwork/${a.slug}`} className="group relative block h-64 w-80 shrink-0 overflow-hidden rounded-2xl sm:h-80 sm:w-[25rem]" aria-hidden={i >= rooms.length} tabIndex={i >= rooms.length ? -1 : 0}>
             <img src={sm(u)} alt={a.title} loading="lazy" className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
             <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-night/70 to-transparent p-4 pt-10 font-display text-xl text-white opacity-0 transition-opacity group-hover:opacity-100">{a.title}</span>
           </Link>

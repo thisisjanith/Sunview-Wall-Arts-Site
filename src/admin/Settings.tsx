@@ -174,7 +174,7 @@ export default function Settings() {
               <h2 className="text-2xl">{t('Backup')}</h2>
             </div>
             <p className="mt-1 text-sm text-taupe">
-              {t("Download a copy of your database (artworks, prices, orders and settings). Keep it somewhere safe, like Google Drive. Uploaded images are stored in the server's data/uploads folder.")}
+              {t("Download a copy of all your content (artworks, collections, prices, orders and settings) as one file. Keep it somewhere safe, like Google Drive.")}
             </p>
             <a href="/api/admin/backup" className="btn btn-outline btn-sm mt-5">
               <Download className="size-4" /> {t('Download backup')}

@@ -279,8 +279,8 @@ const SI: Record<string, string> = {
   'The new passwords do not match.': 'නව මුරපද ගැළපෙන්නේ නැත.',
   'Your login details are updated': 'ඔබේ පිවිසුම් විස්තර යාවත්කාලීන කරන ලදී',
   Backup: 'උපස්ථය',
-  "Download a copy of your database (artworks, prices, orders and settings). Keep it somewhere safe, like Google Drive. Uploaded images are stored in the server's data/uploads folder.":
-    'ඔබේ දත්ත සමුදායේ (කලාකෘති, මිල, ඇණවුම් සහ සැකසුම්) පිටපතක් බාගත කරන්න. එය Google Drive වැනි ආරක්ෂිත තැනක තබා ගන්න. උඩුගත කළ රූප සර්වරයේ data/uploads ෆෝල්ඩරයේ ගබඩා වේ.',
+  'Download a copy of all your content (artworks, collections, prices, orders and settings) as one file. Keep it somewhere safe, like Google Drive.':
+    'ඔබේ සියලු අන්තර්ගතයේ (කලාකෘති, එකතු, මිල, ඇණවුම් සහ සැකසුම්) පිටපතක් එක් ගොනුවක් ලෙස බාගත කරන්න. එය Google Drive වැනි ආරක්ෂිත තැනක තබා ගන්න.',
   'Download backup': 'උපස්ථය බාගත කරන්න',
 
   // ---------- Messages from the server ----------

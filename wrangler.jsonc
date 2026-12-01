@@ -1,0 +1,33 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sunview-wall-arts",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-20",
+  "observability": { "enabled": true },
+
+  // The React site. Pages and the API go through the Worker (for share tags and data);
+  // images, fonts and JS/CSS files are served straight from Cloudflare's CDN.
+  "assets": {
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/*", "!/assets/*", "!/art/*", "!/brand/*", "!/favicon.svg"]
+  },
+
+  // Database: artworks, collections, prices, orders, settings
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sunview",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Storage for images uploaded from the admin panel and custom-order photos
+  "kv_namespaces": [
+    {
+      "binding": "IMAGES",
+      "id": "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+    }
+  ]
+}

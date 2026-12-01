@@ -4,7 +4,7 @@ export const money = (n: number | null | undefined) => (n == null ? 'Price on re
 
 /** 640px thumbnail for bundled and uploaded images (both are generated with a "-sm" twin). */
 export const sm = (url: string | undefined) =>
-  url && /^\/(art|uploads)\/.+\.webp$/.test(url) && !url.endsWith('-sm.webp') ? url.replace(/\.webp$/, '-sm.webp') : url ?? ''
+  url && /^\/(art|uploads)\/.+\.(webp|jpg|png)$/.test(url) && !/-sm\.(webp|jpg|png)$/.test(url) ? url.replace(/\.(webp|jpg|png)$/, '-sm.$1') : url ?? ''
 
 export const PANEL_COUNT = { single: 1, double: 2, triple: 3, grid4: 4, five: 5 } as const
 

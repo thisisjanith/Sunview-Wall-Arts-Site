@@ -15,7 +15,7 @@ export default function ArtCard({ art, priority = false }: { art: Artwork; prior
   const hoverImg = roomMain ? art.images.find((u, i) => i > 0 && !u.includes('-poster')) : alt
 
   return (
-    <Link to={`/art/${art.slug}`} className="group block" aria-label={art.title}>
+    <Link to={`/artwork/${art.slug}`} className="group block" aria-label={art.title}>
       <div className="wall relative aspect-[4/5] overflow-hidden rounded-[1.1rem]">
         {main &&
           (roomMain ? (

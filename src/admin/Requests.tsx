@@ -116,7 +116,7 @@ function RequestRow({ r, open, onToggle, onChange, onDelete }: { r: SiteRequest;
                     <li key={k} className="flex items-center gap-3 p-3">
                       {i.image && <img src={sm(i.image)} alt="" className="size-12 rounded-md object-cover" />}
                       <div className="min-w-0 flex-1 text-sm">
-                        <a href={`/art/${i.slug}`} target="_blank" rel="noreferrer" className="font-medium hover:underline">
+                        <a href={`/artwork/${i.slug}`} target="_blank" rel="noreferrer" className="font-medium hover:underline">
                           {i.title}
                         </a>{' '}
                         {i.code && <span className="text-xs text-stone">{i.code}</span>}

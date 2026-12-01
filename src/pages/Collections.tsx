@@ -46,7 +46,7 @@ export default function Collections() {
                 {pieces.length > 0 && (
                   <div className="mt-8 flex gap-3">
                     {pieces.map((a) => (
-                      <Link key={a.id} to={`/art/${a.slug}`} className="wall grid size-20 place-items-center overflow-hidden rounded-xl p-2 transition-transform hover:-translate-y-1 sm:size-24" title={a.title}>
+                      <Link key={a.id} to={`/artwork/${a.slug}`} className="wall grid size-20 place-items-center overflow-hidden rounded-xl p-2 transition-transform hover:-translate-y-1 sm:size-24" title={a.title}>
                         <img src={sm(a.images[0])} alt={a.title} loading="lazy" className="canvas-shadow max-h-full max-w-full object-contain" />
                       </Link>
                     ))}

@@ -75,12 +75,12 @@ export default function CartDrawer() {
                 <ul className="flex-1 divide-y divide-ink/10 overflow-y-auto px-6">
                   {cart.items.map((i) => (
                     <li key={i.key} className="flex gap-4 py-5">
-                      <Link to={`/art/${i.slug}`} onClick={() => cart.setOpen(false)} className="wall grid size-24 shrink-0 place-items-center overflow-hidden rounded-xl p-2">
+                      <Link to={`/artwork/${i.slug}`} onClick={() => cart.setOpen(false)} className="wall grid size-24 shrink-0 place-items-center overflow-hidden rounded-xl p-2">
                         <img src={sm(i.image)} alt="" className="canvas-shadow max-h-full max-w-full object-contain" />
                       </Link>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
-                          <Link to={`/art/${i.slug}`} onClick={() => cart.setOpen(false)} className="font-display text-xl leading-tight hover:text-gold-deep">
+                          <Link to={`/artwork/${i.slug}`} onClick={() => cart.setOpen(false)} className="font-display text-xl leading-tight hover:text-gold-deep">
                             {i.title}
                           </Link>
                           <button onClick={() => cart.remove(i.key)} className="-mr-1 grid size-8 shrink-0 place-items-center rounded-full text-stone hover:bg-ink/5 hover:text-ruby" aria-label="Remove">

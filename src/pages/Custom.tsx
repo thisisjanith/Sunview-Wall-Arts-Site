@@ -5,6 +5,7 @@ import { Camera, CheckCircle2, ImagePlus, MessageCircle, PenTool, Truck, X } fro
 import { api } from '../lib/api'
 import { useSite } from '../lib/site'
 import { whatsappLink } from '../lib/format'
+import { prepareImage } from '../lib/resize'
 import { useTitle } from '../hooks/useTitle'
 import PageHeader from '../components/PageHeader'
 import Reveal from '../components/Reveal'
@@ -26,7 +27,7 @@ export default function Custom() {
   const pick = (f: File | undefined) => {
     if (!f) return
     if (!f.type.startsWith('image/')) return toast.error('Please choose an image file.')
-    if (f.size > 12 * 1024 * 1024) return toast.error('Please choose an image under 12 MB.')
+    if (f.size > 40 * 1024 * 1024) return toast.error('Please choose an image under 40 MB.')
     setFile(f)
     setPreview(URL.createObjectURL(f))
   }
@@ -46,9 +47,15 @@ export default function Custom() {
     form.set('type', 'custom')
     for (const k of ['name', 'phone', 'email', 'city', 'message']) form.set(k, String(fd.get(k) || ''))
     form.set('details', JSON.stringify(details))
-    if (file) form.set('image', file)
     setBusy(true)
     try {
+      if (file) {
+        // Shrink big phone photos before sending (faster on mobile data)
+        const { image, thumb } = await prepareImage(file, 2200)
+        const ext = image.type === 'image/webp' ? 'webp' : 'jpg'
+        form.set('image', image, `photo.${ext}`)
+        form.set('thumb', thumb, `photo-sm.${ext}`)
+      }
       const { ref } = await api<{ ref: string }>('/requests', { form })
       setDone(ref)
       formRef.current?.reset()
@@ -154,7 +161,7 @@ export default function Custom() {
                     <span className="text-sm">
                       <span className="font-medium text-ink">Click to upload</span> <span className="text-taupe">or drag a photo here</span>
                     </span>
-                    <span className="text-xs text-stone">JPG, PNG or HEIC, up to 12 MB</span>
+                    <span className="text-xs text-stone">JPG, PNG or WebP photo</span>
                     <input type="file" accept="image/*" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} />
                   </label>
                 )}

@@ -5,6 +5,7 @@ import { api } from '../lib/api'
 import { sm } from '../lib/format'
 import { Spinner } from '../components/Loader'
 import { useT } from './i18n'
+import { prepareImage } from '../lib/resize'
 
 /** Fetch JSON from the API with loading/error state and a reload function. */
 export function useApi<T>(path: string) {
@@ -86,10 +87,14 @@ export function ErrorBox({ error, onRetry }: { error: string; onRetry?: () => vo
   )
 }
 
-async function uploadFiles(files: File[]) {
+/** Resize in the browser, then upload the image + thumbnail pair. */
+async function uploadFile(file: File) {
+  const { image, thumb } = await prepareImage(file)
+  const ext = image.type === 'image/webp' ? 'webp' : 'jpg'
   const form = new FormData()
-  files.forEach((f) => form.append('files', f))
-  return api<{ urls: string[] }>('/admin/upload', { form })
+  form.append('image', image, `image.${ext}`)
+  form.append('thumb', thumb, `thumb.${ext}`)
+  return (await api<{ url: string }>('/admin/upload', { form })).url
 }
 
 /** Drag-and-drop image manager: upload, reorder, remove. The first image is the main one. */
@@ -105,13 +110,17 @@ export function ImageManager({ images, onChange, max = 12, single = false }: { i
     const room = single ? 1 : max - images.length
     if (room <= 0) return toast.error(t('You can add up to {max} images.', { max }))
     setBusy(true)
+    const urls: string[] = []
     try {
-      const { urls } = await uploadFiles(files.slice(0, room))
-      onChange(single ? urls.slice(0, 1) : [...images, ...urls])
-      toast.success(urls.length === 1 ? t('Image uploaded') : t('{n} images uploaded', { n: urls.length }))
+      for (const f of files.slice(0, room)) urls.push(await uploadFile(f))
     } catch (e) {
       toast.error(t((e as Error).message))
     } finally {
+      // Keep whatever uploaded successfully, even if a later file failed
+      if (urls.length) {
+        onChange(single ? urls.slice(0, 1) : [...images, ...urls])
+        toast.success(urls.length === 1 ? t('Image uploaded') : t('{n} images uploaded', { n: urls.length }))
+      }
       setBusy(false)
       if (input.current) input.current.value = ''
     }

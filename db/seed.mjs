@@ -1,6 +1,6 @@
-// First-run content for the database. After the first start everything here is
-// edited from the admin panel, so changing this file later has no effect
-// (unless you delete data/sunview.db to start fresh).
+// First-run content for the database. scripts/build-seed-sql.mjs turns this into
+// migrations/0002_seed.sql. After launch everything is edited from the admin panel,
+// so changing this file later only affects brand-new databases.
 
 export const settings = {
   businessName: 'Sunview Wall Arts Gallery',

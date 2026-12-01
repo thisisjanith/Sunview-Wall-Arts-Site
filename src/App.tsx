@@ -43,7 +43,7 @@ const router = createBrowserRouter([
       { path: 'gallery', element: s(<Gallery />) },
       { path: 'collections', element: s(<Collections />) },
       { path: 'collections/:slug', element: s(<CollectionDetail />) },
-      { path: 'art/:slug', element: s(<ArtworkPage />) },
+      { path: 'artwork/:slug', element: s(<ArtworkPage />) },
       { path: 'sizes', element: s(<Sizes />) },
       { path: 'custom', element: s(<Custom />) },
       { path: 'about', element: s(<About />) },

@@ -1,0 +1,11 @@
+# Optional settings for local development (npm run dev).
+# Copy to .dev.vars. On Cloudflare, set these with:  npx wrangler secret put NAME
+
+# First admin login (used only when no admin exists yet).
+# Without ADMIN_PASSWORD the login is admin@sunview.lk / sunview-admin
+# and the panel asks you to change it after signing in.
+ADMIN_EMAIL=admin@sunview.lk
+ADMIN_PASSWORD=
+
+# Your live address for share links and the sitemap, e.g. https://sunview.lk
+SITE_URL=
