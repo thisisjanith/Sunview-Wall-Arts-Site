@@ -43,9 +43,9 @@ export default function Navbar() {
       <header className="fixed inset-x-0 top-0 z-50">
         {settings?.announcement && (
           <div
-            className={`overflow-hidden bg-espresso text-center text-[0.7rem] tracking-[0.2em] text-gold-pale/90 uppercase transition-all duration-500 ${scrolled ? 'max-h-0' : 'max-h-10'}`}
+            className={`overflow-hidden bg-espresso text-center text-gold-pale/90 uppercase transition-all duration-500 ${scrolled ? 'max-h-0' : 'max-h-12'}`}
           >
-            <p className="container-x truncate py-2">{settings.announcement}</p>
+            <p className="container-x py-1.5 text-[0.6rem] leading-snug tracking-[0.12em] sm:truncate sm:py-2 sm:text-[0.7rem] sm:tracking-[0.2em]">{settings.announcement}</p>
           </div>
         )}
         <div

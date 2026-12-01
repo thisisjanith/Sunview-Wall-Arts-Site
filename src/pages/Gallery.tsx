@@ -70,7 +70,7 @@ export default function Gallery() {
       <PageHeader eyebrow="The Sunview gallery" title="Find the piece for" script="your space" text="Every artwork is printed to order on premium canvas, framed and delivered ready to hang. Choose your layout and size on each piece." />
 
       <div className="sticky top-16 z-30 border-y border-ink/[0.07] bg-ivory/90 backdrop-blur-xl">
-        <div className="container-x flex flex-col gap-3 py-3 lg:flex-row lg:items-center">
+        <div className="container-x flex flex-col gap-2.5 py-2.5 sm:gap-3 sm:py-3 lg:flex-row lg:items-center">
           <div className="-mx-1 flex gap-2 overflow-x-auto px-1 no-scrollbar lg:flex-1">
             <Chip active={!col} onClick={() => set('c', '')}>
               All <span className="opacity-50">{artworks.length}</span>
@@ -81,8 +81,8 @@ export default function Gallery() {
               </Chip>
             ))}
           </div>
-          <div className="flex gap-2">
-            <label className="relative flex-1 lg:w-56 lg:flex-none">
+          <div className="grid grid-cols-2 gap-2 sm:flex">
+            <label className="relative col-span-2 sm:flex-1 lg:w-56 lg:flex-none">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-stone" />
               <input value={q} onChange={(e) => set('q', e.target.value)} placeholder="Search artworks" className="field !rounded-full !py-2 !pl-10 text-sm" aria-label="Search artworks" />
               {q && (
@@ -93,7 +93,7 @@ export default function Gallery() {
             </label>
             <label className="relative">
               <SlidersHorizontal className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-stone" />
-              <select value={panels} onChange={(e) => set('panels', e.target.value === 'all' ? '' : e.target.value)} className="field !w-auto appearance-none !rounded-full !py-2 !pl-10 !pr-4 text-sm" aria-label="Layout">
+              <select value={panels} onChange={(e) => set('panels', e.target.value === 'all' ? '' : e.target.value)} className="field w-full appearance-none !rounded-full !py-2 !pl-10 !pr-4 text-sm sm:!w-auto" aria-label="Layout">
                 {Object.entries(PANEL_FILTERS).map(([k, v]) => (
                   <option key={k} value={k}>
                     {v}
@@ -101,7 +101,7 @@ export default function Gallery() {
                 ))}
               </select>
             </label>
-            <select value={sort} onChange={(e) => set('sort', e.target.value === 'featured' ? '' : e.target.value)} className="field hidden !w-auto appearance-none !rounded-full !px-4 !py-2 text-sm sm:block" aria-label="Sort">
+            <select value={sort} onChange={(e) => set('sort', e.target.value === 'featured' ? '' : e.target.value)} className="field w-full appearance-none !rounded-full !px-4 !py-2 text-sm sm:!w-auto" aria-label="Sort">
               {Object.entries(SORTS).map(([k, v]) => (
                 <option key={k} value={k}>
                   {v}

@@ -78,7 +78,7 @@ function Hero() {
           {pillars.map(({ Icon, label }) => (
             <div key={label} className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
               <Icon className="size-5 text-gold-light" strokeWidth={1.4} />
-              <span className="text-[0.62rem] font-medium uppercase tracking-[0.24em] text-white/80 sm:text-[0.7rem]">{label}</span>
+              <span className="text-[0.6rem] font-medium uppercase tracking-[0.16em] text-white/80 sm:text-[0.7rem] sm:tracking-[0.24em]">{label}</span>
             </div>
           ))}
         </div>
@@ -118,19 +118,22 @@ function CollectionsShowcase() {
         <div className="mt-16 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
           {collections.map((c, i) => (
             <Reveal key={c.id} delay={(i % 4) * 0.08}>
-              <Link to={`/collections/${c.slug}`} className="group card-lift relative block h-full overflow-hidden rounded-[1.25rem] bg-cream shadow-[0_20px_40px_-28px_rgb(30_25_19/0.5)]">
-                <img
-                  src={sm(c.cover)}
-                  alt={c.name}
-                  loading="lazy"
-                  className={`w-full object-cover transition-transform duration-[1.4s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.05] aspect-[11/12]`}
-                />
-                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-night/85 via-night/40 to-transparent p-4 pt-16 text-white sm:p-5 sm:pt-20">
+              {/* The posters already carry the collection title, so the name sits underneath instead of on top */}
+              <Link to={`/collections/${c.slug}`} className="group block">
+                <div className="card-lift overflow-hidden rounded-[1.1rem] bg-cream shadow-[0_20px_40px_-28px_rgb(30_25_19/0.5)] sm:rounded-[1.25rem]">
+                  <img
+                    src={sm(c.cover)}
+                    alt={c.name}
+                    loading="lazy"
+                    className="aspect-[11/12] w-full object-cover transition-transform duration-[1.4s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.05]"
+                  />
+                </div>
+                <div className="mt-3 flex items-start justify-between gap-2 px-0.5">
                   <div className="min-w-0">
-                    <p className={`font-display leading-tight text-lg sm:text-2xl`}>{c.name}</p>
-                    <p className="mt-1 text-[0.65rem] uppercase tracking-[0.2em] text-gold-light">{c.count ?? 0} pieces</p>
+                    <p className="font-display text-lg leading-tight transition-colors group-hover:text-gold-deep sm:text-2xl">{c.name}</p>
+                    <p className="mt-1 text-[0.62rem] uppercase tracking-[0.18em] text-gold-deep sm:text-[0.65rem]">{c.count ?? 0} pieces</p>
                   </div>
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full border border-white/40 transition-all group-hover:border-gold group-hover:bg-gold">
+                  <span className="mt-0.5 hidden size-9 shrink-0 place-items-center rounded-full border border-ink/15 transition-all group-hover:border-gold group-hover:bg-gold group-hover:text-white sm:grid">
                     <ArrowUpRight className="size-4" />
                   </span>
                 </div>
@@ -138,12 +141,17 @@ function CollectionsShowcase() {
             </Reveal>
           ))}
           <Reveal delay={0.24}>
-            <Link to="/custom" className="group card-lift flex h-full min-h-[14rem] flex-col justify-between rounded-[1.25rem] bg-espresso p-5 text-ivory sm:p-6">
-              <Brush className="size-7 text-gold-light" strokeWidth={1.3} />
-              <div>
-                <p className="script text-gold text-4xl leading-none">Your own</p>
-                <p className="mt-1 font-display text-2xl">Custom artwork</p>
-                <p className="mt-2 text-xs leading-relaxed text-ivory/60">Your photo, your idea, any size.</p>
+            <Link to="/custom" className="group block">
+              <div className="card-lift flex aspect-[11/12] flex-col justify-between rounded-[1.1rem] bg-espresso p-4 text-ivory sm:rounded-[1.25rem] sm:p-6">
+                <Brush className="size-7 text-gold-light" strokeWidth={1.3} />
+                <div>
+                  <p className="script text-gold text-3xl leading-none sm:text-4xl">Your own</p>
+                  <p className="mt-2 text-xs leading-relaxed text-ivory/60">Your photo, your idea, any size.</p>
+                </div>
+              </div>
+              <div className="mt-3 px-0.5">
+                <p className="font-display text-lg leading-tight transition-colors group-hover:text-gold-deep sm:text-2xl">Custom artwork</p>
+                <p className="mt-1 text-[0.62rem] uppercase tracking-[0.18em] text-gold-deep sm:text-[0.65rem]">Made to order</p>
               </div>
             </Link>
           </Reveal>
@@ -199,58 +207,85 @@ function Visualiser() {
   if (!art || !layout) return null
   const size = layout.sizes[Math.min(1, layout.sizes.length - 1)]
 
+  const controls = (
+    <>
+      <p className="label !text-ivory/50">1. Choose an artwork</p>
+      <div className="-mx-1 mt-2 flex gap-2 overflow-x-auto px-1 pb-1 pt-1 no-scrollbar">
+        {candidates.map((a, i) => (
+          <button
+            key={a.id}
+            onClick={() => setArtIdx(i)}
+            className={`size-12 shrink-0 overflow-hidden rounded-lg ring-2 ring-offset-2 ring-offset-espresso transition-all sm:size-14 ${i === artIdx ? 'ring-gold' : 'opacity-60 ring-transparent hover:opacity-100'}`}
+            aria-label={a.title}
+            aria-pressed={i === artIdx}
+          >
+            <img src={sm(a.images[0])} alt="" className="size-full object-cover" />
+          </button>
+        ))}
+      </div>
+      <p className="label mt-5 !text-ivory/50 sm:mt-6">2. Choose a layout</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {shown.map((l, i) => (
+          <button
+            key={l.id}
+            onClick={() => setLayoutIdx(i)}
+            aria-pressed={i === layoutIdx}
+            className={`flex items-center gap-2 rounded-full border px-3.5 py-2.5 text-xs transition-all ${i === layoutIdx ? 'border-gold bg-gold text-white' : 'border-white/20 text-ivory/75 hover:border-white/50'}`}
+          >
+            <LayoutIcon layout={l} className="h-4 w-6" />
+            {l.name.split(' · ')[0]}
+          </button>
+        ))}
+      </div>
+      <p className="label mt-5 !text-ivory/50 sm:mt-6">3. Your wall colour</p>
+      <div className="mt-2 flex gap-3">
+        {WALLS.map((w) => (
+          <button
+            key={w.color}
+            onClick={() => setWall(w.color)}
+            title={w.name}
+            aria-label={w.name}
+            aria-pressed={wall === w.color}
+            className={`size-9 rounded-full ring-2 ring-offset-2 ring-offset-espresso transition sm:size-8 ${wall === w.color ? 'ring-gold' : 'ring-transparent'}`}
+            style={{ background: w.color }}
+          />
+        ))}
+      </div>
+    </>
+  )
+
   return (
-    <section className="relative overflow-hidden bg-espresso py-24 text-ivory sm:py-32">
+    // overflow-clip (not hidden) so the preview can stay pinned while scrolling on phones
+    <section className="relative overflow-clip bg-espresso py-20 text-ivory sm:py-32">
       <div className="pointer-events-none absolute -left-40 top-20 size-[36rem] rounded-full bg-gold/10 blur-3xl" />
-      <div className="container-x relative grid items-center gap-14 lg:grid-cols-[0.85fr_1.15fr]">
-        <div>
-          <SectionHeading light align="left" eyebrow="Try before you buy" title="See it on" script="your wall" text="Every Sunview piece can be printed as one canvas or split across two, three, four or five panels. Pick a layout and see it to scale." />
-          <Reveal delay={0.1} className="mt-10">
-            <p className="label !text-ivory/50">1. Choose an artwork</p>
-            <div className="mt-2 flex gap-2 overflow-x-auto pb-1 no-scrollbar">
-              {candidates.map((a, i) => (
-                <button
-                  key={a.id}
-                  onClick={() => setArtIdx(i)}
-                  className={`size-14 shrink-0 overflow-hidden rounded-lg ring-2 ring-offset-2 ring-offset-espresso transition-all ${i === artIdx ? 'ring-gold' : 'opacity-60 ring-transparent hover:opacity-100'}`}
-                  aria-label={a.title}
-                >
-                  <img src={sm(a.images[0])} alt="" className="size-full object-cover" />
-                </button>
-              ))}
-            </div>
-            <p className="label mt-6 !text-ivory/50">2. Choose a layout</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {shown.map((l, i) => (
-                <button
-                  key={l.id}
-                  onClick={() => setLayoutIdx(i)}
-                  className={`flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs transition-all ${i === layoutIdx ? 'border-gold bg-gold text-white' : 'border-white/20 text-ivory/75 hover:border-white/50'}`}
-                >
-                  <LayoutIcon layout={l} className="h-4 w-6" />
-                  {l.name.split(' · ')[0]}
-                </button>
-              ))}
-            </div>
-            <p className="label mt-6 !text-ivory/50">3. Your wall colour</p>
-            <div className="mt-2 flex gap-2">
-              {WALLS.map((w) => (
-                <button key={w.color} onClick={() => setWall(w.color)} title={w.name} aria-label={w.name} className={`size-8 rounded-full ring-2 ring-offset-2 ring-offset-espresso transition ${wall === w.color ? 'ring-gold' : 'ring-transparent'}`} style={{ background: w.color }} />
-              ))}
-            </div>
-          </Reveal>
-        </div>
-        <Reveal delay={0.15}>
-          <RoomScene image={art.images[0]} layout={layout} size={size} wall={wall} className="shadow-[0_40px_80px_-30px_rgb(0_0_0/0.7)]" />
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm">
-            <p className="text-ivory/70">
-              <span className="font-display text-xl text-ivory">{art.title}</span> · {layout.name} · {size.w} × {size.h} in
+      {/* Phones: heading, then the room preview pinned under the menu bar while the choices scroll underneath.
+          Desktop: choices on the left, preview on the right. */}
+      <div className="container-x relative lg:grid lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:gap-x-14">
+        <SectionHeading
+          light
+          align="left"
+          eyebrow="Try before you buy"
+          title="See it on"
+          script="your wall"
+          text="Every Sunview piece can be printed as one canvas or split across two, three, four or five panels. Pick a layout and see it to scale."
+          className="lg:col-start-1 lg:row-start-1 lg:self-end"
+        />
+        <div className="sticky top-16 z-10 -mx-5 mt-8 bg-espresso/95 px-5 pb-4 pt-3 backdrop-blur-md lg:static lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:m-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+          <RoomScene image={art.images[0]} layout={layout} size={size} wall={wall} className="shadow-[0_30px_60px_-30px_rgb(0_0_0/0.7)]" />
+          <div className="mt-3 flex items-center justify-between gap-3 text-sm lg:mt-5 lg:flex-wrap">
+            <p className="min-w-0 truncate text-ivory/70 lg:whitespace-normal">
+              <span className="font-display text-lg text-ivory lg:text-xl">{art.title}</span>
+              <span className="hidden sm:inline">
+                {' '}
+                · {layout.name} · {size.w} × {size.h} in
+              </span>
             </p>
-            <Link to={`/artwork/${art.slug}`} className="link-underline text-gold-light">
-              Customise this piece →
+            <Link to={`/artwork/${art.slug}`} className="link-underline shrink-0 text-gold-light">
+              Customise →
             </Link>
           </div>
-        </Reveal>
+        </div>
+        <div className="mt-6 lg:col-start-1 lg:row-start-2 lg:mt-10 lg:self-start">{controls}</div>
       </div>
     </section>
   )
@@ -292,7 +327,9 @@ function LifestyleStrip() {
   const row = [...rooms, ...rooms]
   return (
     <section className="overflow-hidden bg-linen py-24 sm:py-28">
-      <SectionHeading eyebrow="Seen on walls" title="Spaces we've" script="transformed" />
+      <div className="container-x">
+        <SectionHeading eyebrow="Seen on walls" title="Spaces we've" script="transformed" />
+      </div>
       <div className="mt-14 flex w-max animate-[marquee_70s_linear_infinite] gap-4 hover:[animation-play-state:paused]">
         {row.map(({ u, a }, i) => (
           <Link key={i} to={`/artwork/${a.slug}`} className="group relative block h-64 w-80 shrink-0 overflow-hidden rounded-2xl sm:h-80 sm:w-[25rem]" aria-hidden={i >= rooms.length} tabIndex={i >= rooms.length ? -1 : 0}>
@@ -316,7 +353,7 @@ function Promise() {
     <section className="border-y border-ink/[0.07] bg-ivory">
       <div className="container-x grid grid-cols-2 lg:grid-cols-4">
         {points.map(({ Icon, title, text }, i) => (
-          <div key={title} className={`flex items-center gap-4 py-8 ${i % 2 ? 'pl-4 sm:pl-8' : 'pr-4'} ${i > 0 ? 'lg:border-l lg:border-ink/[0.07] lg:pl-8' : ''}`}>
+          <div key={title} className={`flex flex-col items-start gap-2.5 py-6 sm:flex-row sm:items-center sm:gap-4 sm:py-8 ${i % 2 ? 'pl-4 sm:pl-8' : 'pr-4'} ${i > 0 ? 'lg:border-l lg:border-ink/[0.07] lg:pl-8' : ''}`}>
             <Icon className="size-7 shrink-0 text-gold" strokeWidth={1.2} />
             <div>
               <p className="font-display text-xl leading-tight">{title}</p>

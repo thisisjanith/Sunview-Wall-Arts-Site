@@ -81,20 +81,20 @@ export default function Custom() {
       <PageHeader eyebrow="Custom wall art" title="Your story, made into" script="art" text="Family photos, sacred moments, favourite places, your brand: we design, print and frame custom pieces sized exactly for your wall." />
 
       <div className="container-x pb-28">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {steps.map(({ Icon, title, text }, i) => (
-            <Reveal key={title} delay={i * 0.07} className="rounded-2xl border border-gold/20 bg-linen p-6">
+            <Reveal key={title} delay={i * 0.07} className="rounded-2xl border border-gold/20 bg-linen p-4 sm:p-6">
               <div className="flex items-center justify-between">
                 <Icon className="size-6 text-gold-deep" strokeWidth={1.4} />
                 <span className="script text-gold text-3xl">{i + 1}</span>
               </div>
-              <p className="mt-4 font-display text-2xl">{title}</p>
+              <p className="mt-3 font-display text-xl leading-tight sm:mt-4 sm:text-2xl">{title}</p>
               <p className="mt-1 text-sm text-taupe">{text}</p>
             </Reveal>
           ))}
         </div>
 
-        <div className="mt-16 grid gap-10 lg:grid-cols-[1fr_0.42fr]">
+        <div className="mt-10 grid gap-10 sm:mt-16 lg:grid-cols-[1fr_0.42fr]">
           <Reveal>
             {done ? (
               <div className="rounded-[1.5rem] border border-gold/30 bg-linen p-10 text-center sm:p-16">
@@ -115,7 +115,7 @@ export default function Custom() {
                 </div>
               </div>
             ) : (
-              <form ref={formRef} onSubmit={submit} className="rounded-[1.5rem] border border-ink/[0.08] bg-linen p-6 sm:p-10">
+              <form ref={formRef} onSubmit={submit} className="rounded-[1.5rem] border border-ink/[0.08] bg-linen p-5 sm:p-10">
                 <h2 className="text-4xl">Tell us about your piece</h2>
                 <p className="mt-2 text-sm text-taupe">No commitment. We'll reply with a design idea and a price.</p>
 
@@ -180,7 +180,7 @@ export default function Custom() {
 
           <Reveal delay={0.1} className="space-y-6">
             <div className="overflow-hidden rounded-[1.5rem]">
-              <img src="/art/052-room-sm.webp" alt="Golden Blossom Tree, a three-panel artwork above a sofa" className="aspect-[4/5] w-full object-cover" loading="lazy" />
+              <img src="/art/052-room-sm.webp" alt="Golden Blossom Tree, a three-panel artwork above a sofa" className="aspect-[16/10] w-full object-cover lg:aspect-[4/5]" loading="lazy" />
             </div>
             <div className="rounded-[1.5rem] bg-espresso p-7 text-ivory">
               <p className="script text-gold text-4xl">Prefer to chat?</p>

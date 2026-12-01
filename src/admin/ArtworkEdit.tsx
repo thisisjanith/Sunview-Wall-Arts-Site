@@ -163,7 +163,7 @@ export default function ArtworkEdit() {
                 >
                   <LayoutIcon layout={l} className="h-7 w-10 shrink-0" />
                   <span className="min-w-0">
-                    <span className="block truncate text-xs font-medium text-ink">{l.name}</span>
+                    <span className="block text-xs font-medium leading-snug text-ink">{l.name}</span>
                     <span className="block text-[0.7rem]">{t('from {price}', { price: money(fromPrice(l)) })}</span>
                   </span>
                 </button>
@@ -219,6 +219,14 @@ export default function ArtworkEdit() {
             </button>
           )}
         </div>
+      </div>
+
+      {/* Phones: save button always within reach */}
+      <div className="h-20 lg:hidden" />
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-ink/10 bg-[#f5f1ea]/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur lg:hidden">
+        <button disabled={saving} className="btn btn-gold w-full">
+          {saving && <Spinner className="size-4" />} {isNew ? t('Publish artwork') : t('Save changes')}
+        </button>
       </div>
     </form>
   )

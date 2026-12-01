@@ -17,7 +17,7 @@ export default function SectionHeading({ eyebrow, title, script, text, align = '
   return (
     <Reveal className={`${center ? 'mx-auto text-center' : ''} max-w-2xl ${className}`}>
       {eyebrow && <p className={`eyebrow ${light ? '!text-gold-light' : ''}`}>{eyebrow}</p>}
-      <h2 className={`mt-4 text-[2.6rem] leading-[1] sm:text-6xl ${light ? 'text-ivory' : 'text-ink'}`}>
+      <h2 className={`mt-4 text-[2.3rem] leading-[1.02] sm:text-6xl ${light ? 'text-ivory' : 'text-ink'}`}>
         {title}
         {script && (
           <>

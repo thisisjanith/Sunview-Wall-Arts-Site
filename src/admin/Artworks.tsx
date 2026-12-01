@@ -101,7 +101,7 @@ export default function Artworks() {
                     {a.images[0] ? <img src={sm(a.images[0])} alt="" className={`size-full object-cover ${a.published ? '' : 'opacity-50 grayscale'}`} loading="lazy" /> : <span className="text-[0.6rem] text-stone">{t('No image')}</span>}
                   </Link>
                   <div className="min-w-0 flex-1">
-                    <Link to={`/admin/artworks/${a.id}`} className="block truncate font-display text-xl leading-tight hover:text-gold-deep">
+                    <Link to={`/admin/artworks/${a.id}`} className="line-clamp-2 block font-display text-lg leading-tight hover:text-gold-deep sm:truncate sm:text-xl">
                       {a.title}
                     </Link>
                     <p className="truncate text-xs text-stone">{[a.code, a.collection_name ?? t('No collection'), layout?.name].filter(Boolean).join(' · ')}</p>
@@ -120,7 +120,7 @@ export default function Artworks() {
                     <Action label={a.published ? t('Hide from website') : t('Show on website')} onClick={() => patch(a, { published: !a.published })}>
                       {a.published ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
                     </Action>
-                    <Link to={`/admin/artworks/${a.id}`} className="grid size-9 place-items-center rounded-full text-taupe hover:bg-ink/5 hover:text-ink" title={t('Edit')}>
+                    <Link to={`/admin/artworks/${a.id}`} className="hidden size-9 place-items-center rounded-full text-taupe hover:bg-ink/5 hover:text-ink sm:grid" title={t('Edit')}>
                       <Pencil className="size-4" />
                     </Link>
                     <Action label={t('Delete')} onClick={() => remove(a)} danger>

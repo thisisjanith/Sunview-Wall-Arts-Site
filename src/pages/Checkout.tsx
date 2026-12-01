@@ -150,15 +150,15 @@ export default function Checkout() {
   const steps = ['Add your details below', 'Tap “Send order on WhatsApp”', 'Press Send in WhatsApp. We confirm delivery & payment with you']
 
   return (
-    <div className="container-x pb-28 pt-32 sm:pt-40">
-      <h1 className="text-5xl sm:text-6xl">
+    <div className="container-x pb-20 pt-32 sm:pb-28 sm:pt-40">
+      <h1 className="text-[2.6rem] leading-[1.02] sm:text-6xl">
         Order via <span className="script text-gold">WhatsApp</span>
       </h1>
       <p className="mt-3 max-w-xl text-taupe">No online payment. Your order is sent to us as a WhatsApp message and we confirm everything with you personally before we print.</p>
 
-      <ol className="mt-8 grid gap-3 sm:grid-cols-3">
+      <ol className="mt-6 grid gap-2 sm:mt-8 sm:grid-cols-3 sm:gap-3">
         {steps.map((s, i) => (
-          <li key={s} className="flex items-center gap-3 rounded-2xl border border-gold/25 bg-linen px-4 py-3 text-sm">
+          <li key={s} className="flex items-center gap-3 rounded-2xl border border-gold/25 bg-linen px-3.5 py-2.5 text-[0.82rem] sm:px-4 sm:py-3 sm:text-sm">
             <span className="grid size-7 shrink-0 place-items-center rounded-full bg-ink text-xs text-ivory">{i + 1}</span>
             {s}
           </li>
@@ -166,7 +166,7 @@ export default function Checkout() {
       </ol>
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_0.8fr]">
-        <form id="checkout" onSubmit={submit} className="rounded-[1.5rem] border border-ink/[0.08] bg-linen p-6 sm:p-10">
+        <form id="checkout" onSubmit={submit} className="rounded-[1.5rem] border border-ink/[0.08] bg-linen p-5 sm:p-10">
           <h2 className="text-3xl">Your details</h2>
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
             <Field label="Full name *" name="name" required autoComplete="name" />

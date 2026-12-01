@@ -14,13 +14,13 @@ const ease = [0.16, 1, 0.3, 1] as const
 /** Header for inner pages: centred serif title on soft plaster with a gold rule. */
 export default function PageHeader({ eyebrow, title, script, text, children }: Props) {
   return (
-    <header className="relative overflow-hidden pb-14 pt-36 sm:pb-20 sm:pt-44">
+    <header className="relative overflow-hidden pb-10 pt-32 sm:pb-20 sm:pt-44">
       <div className="pointer-events-none absolute left-1/2 top-0 h-[28rem] w-[56rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(216_184_120/0.28),transparent)]" />
       <div className="container-x relative text-center">
         <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }} className="eyebrow">
           {eyebrow}
         </motion.p>
-        <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.08, ease }} className="mx-auto mt-5 max-w-4xl text-[3.2rem] leading-[0.95] sm:text-7xl lg:text-[5.4rem]">
+        <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.08, ease }} className="mx-auto mt-5 max-w-4xl text-[2.6rem] leading-[1] sm:text-7xl lg:text-[5.4rem]">
           {title}
           {script && (
             <>

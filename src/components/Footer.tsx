@@ -19,22 +19,22 @@ export default function Footer() {
     <footer className="relative overflow-hidden bg-night text-ivory/75">
       <div className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[60rem] -translate-x-1/2 rounded-full bg-gold/10 blur-3xl" />
       <div className="container-x relative">
-        <div className="flex flex-col items-center border-b border-white/10 py-16 text-center">
-          <p className="script text-gold text-5xl sm:text-6xl">Making walls more beautiful</p>
+        <div className="flex flex-col items-center border-b border-white/10 py-12 text-center sm:py-16">
+          <p className="script text-gold text-[2.6rem] leading-tight sm:text-6xl">Making walls more beautiful</p>
           <p className="mt-3 font-display text-2xl italic text-ivory/70">one artwork at a time.</p>
-          <p className="mt-8 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[0.7rem] font-medium uppercase tracking-[0.32em] text-gold-light/80">
+          <p className="mt-7 flex flex-wrap justify-center gap-x-4 gap-y-2 text-[0.66rem] font-medium uppercase tracking-[0.22em] text-gold-light/80 sm:mt-8 sm:gap-x-5 sm:text-[0.7rem] sm:tracking-[0.32em]">
             <span>Art</span>
-            <span className="text-white/20">|</span>
+            <span className="hidden text-white/20 sm:inline">|</span>
             <span>Space</span>
-            <span className="text-white/20">|</span>
+            <span className="hidden text-white/20 sm:inline">|</span>
             <span>People</span>
-            <span className="text-white/20">|</span>
+            <span className="hidden text-white/20 sm:inline">|</span>
             <span>Inspiration</span>
           </p>
         </div>
 
-        <div className="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
-          <div>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-12 sm:gap-12 sm:py-16 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
+          <div className="col-span-2 sm:col-span-1">
             <Logo light />
             <p className="mt-6 max-w-xs text-sm leading-relaxed text-ivory/60">{s?.intro}</p>
             {socials.length > 0 && (
@@ -80,7 +80,7 @@ export default function Footer() {
             </ul>
           </div>
 
-          <div>
+          <div className="col-span-2 sm:col-span-1">
             <h4 className="eyebrow !text-gold-light">Visit & talk to us</h4>
             <ul className="mt-5 space-y-4 text-sm">
               {s?.phone && (
@@ -123,7 +123,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-col items-center justify-between gap-3 border-t border-white/10 py-6 text-xs text-ivory/40 sm:flex-row">
+        <div className="flex flex-col items-center justify-between gap-2 border-t border-white/10 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center text-xs text-ivory/40 sm:flex-row sm:gap-3">
           <p>
             © {new Date().getFullYear()} {s?.businessName ?? 'Sunview Wall Arts Gallery'}. All rights reserved.
           </p>

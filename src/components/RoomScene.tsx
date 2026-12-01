@@ -1,5 +1,6 @@
 import { arrange } from '../lib/layouts'
 import { cm } from '../lib/format'
+import { useIsPhone } from '../hooks/useMediaQuery'
 import type { Layout, Size } from '../lib/types'
 import PanelArt from './PanelArt'
 
@@ -11,9 +12,8 @@ export const WALLS = [
   { name: 'Charcoal', color: '#3d3a36' },
 ] as const
 
-// The visible wall is 170 in (4.3 m) wide and 106 in tall; the sofa is a standard 84 in.
-const WALL_W = 170
-const WALL_H = 106
+// A standard 84 in (213 cm) sofa gives the sense of scale.
+// Desktop shows 170 × 106 in of wall; phones zoom in to 116 × 96 in so the art reads larger.
 const FLOOR = 9
 const SOFA_W = 84
 const SOFA_H = 33
@@ -28,9 +28,12 @@ interface Props {
 
 /** The chosen artwork, layout and size shown to true scale above a sofa. */
 export default function RoomScene({ image, layout, size, wall = WALLS[0].color, className = '' }: Props) {
+  const phone = useIsPhone()
+  const WALL_W = phone ? 116 : 170
+  const WALL_H = phone ? 96 : 106
   const { W, H } = arrange(layout.shape, layout.measure, size.w, size.h)
-  // Hang ~9 in above the sofa back, but keep the centre near eye level for small pieces
-  const bottom = Math.max(FLOOR + SOFA_H + 9, Math.min(FLOOR + 57 - H / 2, WALL_H - H - 4))
+  // Hang ~9 in above the sofa back, centre near eye level for small pieces, never past the ceiling
+  const bottom = Math.min(Math.max(FLOOR + SOFA_H + 9, FLOOR + 57 - H / 2), WALL_H - H - 3)
   const dark = wall === '#3d3a36'
 
   return (
@@ -73,13 +76,15 @@ export default function RoomScene({ image, layout, size, wall = WALLS[0].color, 
         <rect x="73.8" y="28" width="2.2" height="5" fill="#5f5446" />
       </svg>
 
-      {/* side plant */}
-      <svg viewBox="0 0 20 48" className="absolute" style={{ width: `${(20 / WALL_W) * 100}%`, right: '6%', bottom: `${((FLOOR - 1) / WALL_H) * 100}%` }} aria-hidden="true">
-        <path d="M10 30C9 20 3 16 1 9c5 2 8 7 9 13 0-9 2-16 7-21-1 9-3 15-6 23 2-5 5-8 9-9-3 5-6 9-8 15Z" fill="#5c6b4a" />
-        <path d="M5 30h10l-1.5 18h-7Z" fill="#cdb79a" />
-      </svg>
+      {/* side plant (desktop only; on phones the sofa fills the width) */}
+      {!phone && (
+        <svg viewBox="0 0 20 48" className="absolute" style={{ width: `${(20 / WALL_W) * 100}%`, right: '6%', bottom: `${((FLOOR - 1) / WALL_H) * 100}%` }} aria-hidden="true">
+          <path d="M10 30C9 20 3 16 1 9c5 2 8 7 9 13 0-9 2-16 7-21-1 9-3 15-6 23 2-5 5-8 9-9-3 5-6 9-8 15Z" fill="#5c6b4a" />
+          <path d="M5 30h10l-1.5 18h-7Z" fill="#cdb79a" />
+        </svg>
+      )}
 
-      <div className={`absolute left-3 top-3 rounded-full px-3 py-1 text-[0.68rem] tracking-wide backdrop-blur ${dark ? 'bg-white/10 text-white/80' : 'bg-white/60 text-taupe'}`}>
+      <div className={`absolute left-2.5 top-2.5 rounded-full px-2.5 py-1 text-[0.62rem] tracking-wide backdrop-blur sm:left-3 sm:top-3 sm:px-3 sm:text-[0.68rem] ${dark ? 'bg-white/10 text-white/80' : 'bg-white/60 text-taupe'}`}>
         To scale · sofa {SOFA_W} in ({cm(SOFA_W)} cm)
       </div>
     </div>
