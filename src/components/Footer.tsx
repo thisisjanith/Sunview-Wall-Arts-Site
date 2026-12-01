@@ -127,7 +127,12 @@ export default function Footer() {
           <p>
             © {new Date().getFullYear()} {s?.businessName ?? 'Sunview Wall Arts Gallery'}. All rights reserved.
           </p>
-          <p>Designed, printed, framed & delivered with care in Sri Lanka.</p>
+          <p>
+            Developed by{' '}
+            <a href="https://tappyly.com" target="_blank" rel="noopener" className="text-ivory/70 underline-offset-4 transition-colors hover:text-gold-light hover:underline">
+              Tappyly Technologies
+            </a>
+          </p>
         </div>
       </div>
     </footer>
