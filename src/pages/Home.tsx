@@ -46,10 +46,7 @@ function Hero() {
       <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-night/80 to-transparent" />
 
       <motion.div style={{ opacity: fade }} className="container-x flex flex-1 flex-col justify-end pb-10 pt-40 lg:justify-center lg:pb-0">
-        <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 1, ease }} className="eyebrow !text-gold-light">
-          Sunview Wall Arts Gallery
-        </motion.p>
-        <h1 className="mt-6 max-w-3xl text-[3.6rem] leading-[0.92] sm:text-[5.2rem] lg:text-[6.6rem]">
+        <h1 className="max-w-3xl text-[3.6rem] leading-[0.92] sm:text-[5.2rem] lg:text-[6.6rem]">
           {['Art that', 'transforms', 'spaces.'].map((line, i) => (
             <span key={line} className="block overflow-hidden pb-[0.08em]">
               <motion.span
