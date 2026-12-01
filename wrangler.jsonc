@@ -18,7 +18,7 @@
     {
       "binding": "DB",
       "database_name": "sunview",
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "database_id": "e073d4c2-b967-4289-b122-4f3d4ce83faf",
       "migrations_dir": "migrations"
     }
   ],
@@ -27,7 +27,7 @@
   "kv_namespaces": [
     {
       "binding": "IMAGES",
-      "id": "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+      "id": "99ecaff72b354503a528bb7a42e390f3"
     }
   ]
 }
