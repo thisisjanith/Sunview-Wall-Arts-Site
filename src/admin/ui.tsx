@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, ImagePlus, Star, Trash2 } from 'lucide-react'
 import { api } from '../lib/api'
 import { sm } from '../lib/format'
 import { Spinner } from '../components/Loader'
+import { useT } from './i18n'
 
 /** Fetch JSON from the API with loading/error state and a reload function. */
 export function useApi<T>(path: string) {
@@ -72,12 +73,13 @@ export function Loading() {
 }
 
 export function ErrorBox({ error, onRetry }: { error: string; onRetry?: () => void }) {
+  const t = useT()
   return (
     <Card className="text-center">
-      <p className="text-ruby">{error}</p>
+      <p className="text-ruby">{t(error)}</p>
       {onRetry && (
         <button onClick={onRetry} className="btn btn-outline btn-sm mt-4">
-          Try again
+          {t('Try again')}
         </button>
       )}
     </Card>
@@ -92,6 +94,7 @@ async function uploadFiles(files: File[]) {
 
 /** Drag-and-drop image manager: upload, reorder, remove. The first image is the main one. */
 export function ImageManager({ images, onChange, max = 12, single = false }: { images: string[]; onChange: (urls: string[]) => void; max?: number; single?: boolean }) {
+  const t = useT()
   const [busy, setBusy] = useState(false)
   const [drag, setDrag] = useState(false)
   const input = useRef<HTMLInputElement>(null)
@@ -100,14 +103,14 @@ export function ImageManager({ images, onChange, max = 12, single = false }: { i
     const files = Array.from(list ?? []).filter((f) => f.type.startsWith('image/'))
     if (!files.length) return
     const room = single ? 1 : max - images.length
-    if (room <= 0) return toast.error(`You can add up to ${max} images.`)
+    if (room <= 0) return toast.error(t('You can add up to {max} images.', { max }))
     setBusy(true)
     try {
       const { urls } = await uploadFiles(files.slice(0, room))
       onChange(single ? urls.slice(0, 1) : [...images, ...urls])
-      toast.success(urls.length === 1 ? 'Image uploaded' : `${urls.length} images uploaded`)
+      toast.success(urls.length === 1 ? t('Image uploaded') : t('{n} images uploaded', { n: urls.length }))
     } catch (e) {
-      toast.error((e as Error).message)
+      toast.error(t((e as Error).message))
     } finally {
       setBusy(false)
       if (input.current) input.current.value = ''
@@ -129,21 +132,21 @@ export function ImageManager({ images, onChange, max = 12, single = false }: { i
               <img src={sm(url)} alt="" className={`w-full object-contain ${single ? 'max-h-64' : 'aspect-square'}`} />
               {i === 0 && !single && (
                 <span className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-gold px-2 py-0.5 text-[0.62rem] font-medium uppercase tracking-wider text-white">
-                  <Star className="size-3" /> Main
+                  <Star className="size-3" /> {t('Main')}
                 </span>
               )}
               <div className="absolute inset-x-2 bottom-2 flex justify-end gap-1 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
                 {!single && i > 0 && (
-                  <IconBtn label="Move earlier" onClick={() => move(i, -1)}>
+                  <IconBtn label={t('Move earlier')} onClick={() => move(i, -1)}>
                     <ArrowUp className="size-3.5 -rotate-90" />
                   </IconBtn>
                 )}
                 {!single && i < images.length - 1 && (
-                  <IconBtn label="Move later" onClick={() => move(i, 1)}>
+                  <IconBtn label={t('Move later')} onClick={() => move(i, 1)}>
                     <ArrowDown className="size-3.5 -rotate-90" />
                   </IconBtn>
                 )}
-                <IconBtn label="Remove image" danger onClick={() => onChange(images.filter((u) => u !== url))}>
+                <IconBtn label={t('Remove image')} danger onClick={() => onChange(images.filter((u) => u !== url))}>
                   <Trash2 className="size-3.5" />
                 </IconBtn>
               </div>
@@ -167,13 +170,13 @@ export function ImageManager({ images, onChange, max = 12, single = false }: { i
         >
           {busy ? <Spinner className="size-7 text-gold" /> : <ImagePlus className="size-7 text-gold" strokeWidth={1.4} />}
           <span className="text-sm">
-            <span className="font-medium">{busy ? 'Uploading…' : 'Click to upload'}</span> {!busy && <span className="text-taupe">or drag images here</span>}
+            <span className="font-medium">{busy ? t('Uploading…') : t('Click to upload')}</span> {!busy && <span className="text-taupe">{t('or drag images here')}</span>}
           </span>
-          <span className="text-xs text-stone">JPG, PNG or WebP. Large photos are resized automatically.</span>
+          <span className="text-xs text-stone">{t('JPG, PNG or WebP. Large photos are resized automatically.')}</span>
           <input ref={input} type="file" accept="image/*" multiple={!single} className="sr-only" disabled={busy} onChange={(e) => add(e.target.files)} />
         </label>
       )}
-      {!single && images.length > 1 && <p className="mt-2 text-xs text-stone">The main image is shown in the gallery. Tip: add a room photo as the second image; it appears when customers hover.</p>}
+      {!single && images.length > 1 && <p className="mt-2 text-xs text-stone">{t('The main image is shown in the gallery. Tip: add a room photo as the second image; it appears when customers hover.')}</p>}
     </div>
   )
 }
@@ -187,6 +190,7 @@ function IconBtn({ children, label, onClick, danger }: { children: ReactNode; la
 }
 
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+  const t = useT()
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
@@ -202,7 +206,7 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
       <div className={`max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl bg-[#fbf9f5] shadow-2xl sm:rounded-3xl ${wide ? 'max-w-3xl' : 'max-w-xl'}`} role="dialog" aria-label={title}>
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-ink/[0.07] bg-[#fbf9f5]/95 px-6 py-4 backdrop-blur">
           <h2 className="text-3xl">{title}</h2>
-          <button type="button" onClick={onClose} className="grid size-9 place-items-center rounded-full text-xl hover:bg-ink/5" aria-label="Close">
+          <button type="button" onClick={onClose} className="grid size-9 place-items-center rounded-full text-xl hover:bg-ink/5" aria-label={t('Close')}>
             ×
           </button>
         </div>

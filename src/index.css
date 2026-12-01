@@ -1,8 +1,8 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Jost Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Cormorant Garamond', 'Times New Roman', serif;
+  --font-sans: 'Jost Variable', 'Noto Sans Sinhala Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Cormorant Garamond', 'Noto Sans Sinhala Variable', 'Times New Roman', serif;
   --font-script: 'Cormorant Garamond', 'Times New Roman', serif;
 
   /* Sunview palette: plaster ivory, gold leaf, espresso, and the logo's ruby red */
@@ -221,6 +221,28 @@
   .no-scrollbar { scrollbar-width: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
 }
+
+/* Sinhala (admin panel): no letter-spacing or capitals, roomier line height */
+html[lang='si'] .label,
+html[lang='si'] .eyebrow,
+html[lang='si'] .btn,
+html[lang='si'] [class*='tracking-'] {
+  letter-spacing: 0.01em;
+}
+html[lang='si'] h1,
+html[lang='si'] h2,
+html[lang='si'] h3 {
+  line-height: 1.35;
+}
+html[lang='si'] h1 { font-size: 2.1rem; }
+/* Sinhala glyphs need a little more size to stay readable in small labels */
+html[lang='si'] .text-xs { font-size: 0.8rem; }
+html[lang='si'] [class*='text-[0.6'] { font-size: 0.74rem; }
+html[lang='si'] .label { font-size: 0.8rem; }
+@media (min-width: 640px) {
+  html[lang='si'] h1 { font-size: 2.5rem; }
+}
+html[lang='si'] .btn { height: auto; min-height: 2.6rem; padding-block: 0.5rem; }
 
 /* Lenis smooth scroll */
 html.lenis, html.lenis body { height: auto; }

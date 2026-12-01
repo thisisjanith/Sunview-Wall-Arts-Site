@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { ArrowLeft, ExternalLink, Trash2 } from 'lucide-react'
 import { api } from '../lib/api'
-import { fromPrice, money, sizeLabel } from '../lib/format'
+import { fromPrice, sizeLabel } from '../lib/format'
+import { useMoney, useT } from './i18n'
 import { useTitle } from '../hooks/useTitle'
 import { Card, ErrorBox, ImageManager, Loading, Toggle, useApi } from './ui'
 import { Spinner } from '../components/Loader'
@@ -20,6 +21,8 @@ export default function ArtworkEdit() {
   const { id } = useParams()
   const isNew = !id
   const navigate = useNavigate()
+  const t = useT()
+  const money = useMoney()
   const cols = useApi<Collection[]>('/admin/collections')
   const lays = useApi<Layout[]>('/admin/layouts')
   const [draft, setDraft] = useState<Draft>(EMPTY)
@@ -27,7 +30,7 @@ export default function ArtworkEdit() {
   const [loading, setLoading] = useState(!isNew)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
-  useTitle(isNew ? 'New artwork · Admin' : 'Edit artwork · Admin')
+  useTitle(`${isNew ? t('New artwork') : t('Edit artwork')} · Admin`)
 
   useEffect(() => {
     if (isNew) return
@@ -54,33 +57,33 @@ export default function ArtworkEdit() {
 
   const save = async (e: FormEvent) => {
     e.preventDefault()
-    if (!draft.title.trim()) return toast.error('Please give the artwork a title.')
-    if (!draft.images.length) return toast.error('Please upload at least one image.')
+    if (!draft.title.trim()) return toast.error(t('Please give the artwork a title.'))
+    if (!draft.images.length) return toast.error(t('Please upload at least one image.'))
     setSaving(true)
     try {
       if (isNew) {
         await api<Artwork>('/admin/artworks', { body: draft })
-        toast.success('Artwork added to your gallery')
+        toast.success(t('Artwork added to your gallery'))
       } else {
         await api<Artwork>(`/admin/artworks/${id}`, { method: 'PATCH', body: draft })
-        toast.success('Changes saved')
+        toast.success(t('Changes saved'))
       }
       navigate('/admin/artworks')
     } catch (err) {
-      toast.error((err as Error).message)
+      toast.error(t((err as Error).message))
     } finally {
       setSaving(false)
     }
   }
 
   const remove = async () => {
-    if (!confirm(`Delete "${draft.title}"? This cannot be undone.`)) return
+    if (!confirm(t('Delete "{title}"? This cannot be undone.', { title: draft.title }))) return
     try {
       await api(`/admin/artworks/${id}`, { method: 'DELETE' })
-      toast.success('Artwork deleted')
+      toast.success(t('Artwork deleted'))
       navigate('/admin/artworks')
     } catch (err) {
-      toast.error((err as Error).message)
+      toast.error(t((err as Error).message))
     }
   }
 
@@ -94,18 +97,18 @@ export default function ArtworkEdit() {
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <Link to="/admin/artworks" className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-stone hover:text-ink">
-            <ArrowLeft className="size-3.5" /> All artworks
+            <ArrowLeft className="size-3.5" /> {t('All artworks')}
           </Link>
-          <h1 className="mt-2 text-4xl sm:text-5xl">{isNew ? 'Add a new artwork' : draft.title || 'Edit artwork'}</h1>
+          <h1 className="mt-2 text-4xl sm:text-5xl">{isNew ? t('Add a new artwork') : draft.title || t('Edit artwork')}</h1>
         </div>
         <div className="flex gap-2">
           {!isNew && slug && draft.published && (
             <a href={`/art/${slug}`} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
-              <ExternalLink className="size-4" /> View
+              <ExternalLink className="size-4" /> {t('View')}
             </a>
           )}
           <button disabled={saving} className="btn btn-gold btn-sm">
-            {saving && <Spinner className="size-4" />} {isNew ? 'Publish artwork' : 'Save changes'}
+            {saving && <Spinner className="size-4" />} {isNew ? t('Publish artwork') : t('Save changes')}
           </button>
         </div>
       </div>
@@ -113,22 +116,22 @@ export default function ArtworkEdit() {
       <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
         <div className="space-y-6">
           <Card>
-            <h2 className="text-2xl">Images</h2>
-            <p className="mb-4 mt-1 text-sm text-taupe">Upload the artwork itself first (a straight, cropped photo or the design file). Add room photos and close-ups after it.</p>
+            <h2 className="text-2xl">{t('Images')}</h2>
+            <p className="mb-4 mt-1 text-sm text-taupe">{t('Upload the artwork itself first (a straight, cropped photo or the design file). Add room photos and close-ups after it.')}</p>
             <ImageManager images={draft.images} onChange={(v) => set('images', v)} />
           </Card>
 
           <Card className="space-y-5">
-            <h2 className="text-2xl">Details</h2>
+            <h2 className="text-2xl">{t('Details')}</h2>
             <label className="block">
-              <span className="label">Title *</span>
-              <input value={draft.title} onChange={(e) => set('title', e.target.value)} className="field" placeholder="e.g. Golden Lotus Serenity" required />
+              <span className="label">{t('Title *')}</span>
+              <input value={draft.title} onChange={(e) => set('title', e.target.value)} className="field" placeholder={t('e.g. Golden Lotus Serenity')} required />
             </label>
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="block">
-                <span className="label">Collection</span>
+                <span className="label">{t('Collection')}</span>
                 <select value={draft.collection_id ?? ''} onChange={(e) => set('collection_id', e.target.value ? Number(e.target.value) : null)} className="field">
-                  <option value="">No collection</option>
+                  <option value="">{t('No collection')}</option>
                   {cols.data?.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
@@ -137,19 +140,19 @@ export default function ArtworkEdit() {
                 </select>
               </label>
               <label className="block">
-                <span className="label">Product code</span>
-                <input value={draft.code} onChange={(e) => set('code', e.target.value)} className="field" placeholder="e.g. SV-082" />
+                <span className="label">{t('Product code')}</span>
+                <input value={draft.code} onChange={(e) => set('code', e.target.value)} className="field" placeholder={t('e.g. SV-082')} />
               </label>
             </div>
             <label className="block">
-              <span className="label">Description</span>
-              <textarea value={draft.description} onChange={(e) => set('description', e.target.value)} rows={4} className="field" placeholder="A sentence or two about the artwork: colours, mood, the room it suits…" />
+              <span className="label">{t('Description')}</span>
+              <textarea value={draft.description} onChange={(e) => set('description', e.target.value)} rows={4} className="field" placeholder={t('A sentence or two about the artwork: colours, mood, the room it suits…')} />
             </label>
           </Card>
 
           <Card>
-            <h2 className="text-2xl">Recommended layout</h2>
-            <p className="mb-4 mt-1 text-sm text-taupe">This is selected first on the artwork page and sets the "from" price. Customers can still choose any other layout.</p>
+            <h2 className="text-2xl">{t('Recommended layout')}</h2>
+            <p className="mb-4 mt-1 text-sm text-taupe">{t('This is selected first on the artwork page and sets the "from" price. Customers can still choose any other layout.')}</p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {lays.data?.map((l) => (
                 <button
@@ -161,14 +164,18 @@ export default function ArtworkEdit() {
                   <LayoutIcon layout={l} className="h-7 w-10 shrink-0" />
                   <span className="min-w-0">
                     <span className="block truncate text-xs font-medium text-ink">{l.name}</span>
-                    <span className="block text-[0.7rem]">from {money(fromPrice(l))}</span>
+                    <span className="block text-[0.7rem]">{t('from {price}', { price: money(fromPrice(l)) })}</span>
                   </span>
                 </button>
               ))}
             </div>
             {!lays.data?.length && (
               <p className="text-sm text-stone">
-                No layouts yet. <Link to="/admin/sizes" className="underline">Add sizes & prices</Link> first.
+                {t('No layouts yet.')}{' '}
+                <Link to="/admin/sizes" className="underline">
+                  {t('Add sizes & prices')}
+                </Link>{' '}
+                {t('first.')}
               </p>
             )}
           </Card>
@@ -176,15 +183,15 @@ export default function ArtworkEdit() {
 
         <div className="space-y-6 lg:sticky lg:top-6 lg:self-start">
           <Card className="space-y-5">
-            <h2 className="text-2xl">Visibility</h2>
-            <Toggle checked={draft.published} onChange={(v) => set('published', v)} label="Show on website" hint="Turn off to hide it without deleting." />
-            <Toggle checked={draft.featured} onChange={(v) => set('featured', v)} label="Feature on home page" hint="Shown in the Signature pieces section." />
+            <h2 className="text-2xl">{t('Visibility')}</h2>
+            <Toggle checked={draft.published} onChange={(v) => set('published', v)} label={t('Show on website')} hint={t('Turn off to hide it without deleting.')} />
+            <Toggle checked={draft.featured} onChange={(v) => set('featured', v)} label={t('Feature on home page')} hint={t('Shown in the Signature pieces section.')} />
             <label className="block">
-              <span className="label">Badge</span>
+              <span className="label">{t('Badge')}</span>
               <select value={draft.badge} onChange={(e) => set('badge', e.target.value)} className="field">
                 {BADGES.map((b) => (
                   <option key={b} value={b}>
-                    {b || 'None'}
+                    {b ? t(b) : t('None')}
                   </option>
                 ))}
                 {!BADGES.includes(draft.badge) && <option value={draft.badge}>{draft.badge}</option>}
@@ -194,7 +201,7 @@ export default function ArtworkEdit() {
 
           {draft.images[0] && layout && size && (
             <Card>
-              <h2 className="text-2xl">Preview</h2>
+              <h2 className="text-2xl">{t('Preview')}</h2>
               <p className="mt-1 text-xs text-stone">
                 {layout.name} · {sizeLabel(layout, size)}
               </p>
@@ -208,7 +215,7 @@ export default function ArtworkEdit() {
 
           {!isNew && (
             <button type="button" onClick={remove} className="flex w-full items-center justify-center gap-2 rounded-xl border border-ruby/20 py-3 text-sm text-ruby transition hover:bg-ruby/5">
-              <Trash2 className="size-4" /> Delete this artwork
+              <Trash2 className="size-4" /> {t('Delete this artwork')}
             </button>
           )}
         </div>

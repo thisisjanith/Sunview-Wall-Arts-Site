@@ -3,19 +3,23 @@ import { useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { ChevronDown, Mail, MapPin, Phone, Trash2 } from 'lucide-react'
 import { api } from '../lib/api'
-import { money, sm, telLink, timeAgo, whatsappLink } from '../lib/format'
+import { sm, telLink, whatsappLink } from '../lib/format'
 import { useTitle } from '../hooks/useTitle'
 import { Card, ErrorBox, Loading, PageTitle, STATUS_STYLE, useApi } from './ui'
 import { useAdmin } from './AdminRoot'
+import { useMoney, useT, useTimeAgo } from './i18n'
 import { WhatsAppIcon } from '../components/BrandIcons'
 import type { RequestStatus, SiteRequest } from '../lib/types'
 
 const TYPES = { all: 'All', order: 'Orders', custom: 'Custom requests', contact: 'Messages' } as const
 const STATUSES: RequestStatus[] = ['new', 'contacted', 'confirmed', 'completed', 'cancelled']
-const TYPE_LABEL = { order: 'Order', custom: 'Custom art', contact: 'Message' }
+const TYPE_LABEL = { order: 'Order', custom: 'Custom art', contact: 'Message' } as const
 const DETAIL_LABEL: Record<string, string> = { idea: 'Idea', room: 'Room', layout: 'Layout', wallWidth: 'Wall width', wallHeight: 'Wall height', budget: 'Budget', payment: 'Payment' }
 
 function RequestRow({ r, open, onToggle, onChange, onDelete }: { r: SiteRequest; open: boolean; onToggle: () => void; onChange: (r: SiteRequest) => void; onDelete: () => void }) {
+  const t = useT()
+  const money = useMoney()
+  const timeAgo = useTimeAgo()
   const [note, setNote] = useState(r.admin_note)
   useEffect(() => setNote(r.admin_note), [r.admin_note])
 
@@ -23,22 +27,23 @@ function RequestRow({ r, open, onToggle, onChange, onDelete }: { r: SiteRequest;
     try {
       onChange(await api<SiteRequest>(`/admin/requests/${r.id}`, { method: 'PATCH', body: change }))
     } catch (e) {
-      toast.error((e as Error).message)
+      toast.error(t((e as Error).message))
     }
   }
 
   const details = Object.entries(r.details).filter(([, v]) => v && v !== 'Not sure yet')
-  const waText = `Hi ${r.name.split(' ')[0]}, this is Sunview Wall Arts Gallery about your ${TYPE_LABEL[r.type].toLowerCase()} ${r.ref}.`
+  // Message to the customer stays in English (the website is in English)
+  const waText = `Hi ${r.name.split(' ')[0]}, this is Sunview Wall Arts Gallery about your ${{ order: 'order', custom: 'custom art request', contact: 'message' }[r.type]} ${r.ref}.`
 
   return (
     <li className={`overflow-hidden rounded-2xl border bg-white transition ${open ? 'border-gold/40 shadow-sm' : 'border-ink/[0.07]'}`}>
       <button onClick={onToggle} className="flex w-full items-center gap-3 p-4 text-left">
-        <span className={`w-[5.6rem] shrink-0 rounded-full px-2.5 py-1 text-center text-[0.62rem] font-medium uppercase tracking-wider ${STATUS_STYLE[r.status]}`}>{r.status}</span>
+        <span className={`w-[6.2rem] shrink-0 rounded-full px-2.5 py-1 text-center text-[0.62rem] font-medium uppercase tracking-wider ${STATUS_STYLE[r.status]}`}>{t(r.status)}</span>
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium">{r.name}</span>
           <span className="block truncate text-xs text-stone">
-            {TYPE_LABEL[r.type]} · {r.ref}
-            {r.type === 'order' && ` · ${r.items.reduce((n, i) => n + i.qty, 0)} items · ${money(r.total)}`}
+            {t(TYPE_LABEL[r.type])} · {r.ref}
+            {r.type === 'order' && ` · ${t('{n} items', { n: r.items.reduce((n, i) => n + i.qty, 0) })} · ${money(r.total)}`}
             {r.type !== 'order' && r.message && ` · ${r.message.slice(0, 60)}`}
           </span>
         </span>
@@ -56,34 +61,34 @@ function RequestRow({ r, open, onToggle, onChange, onDelete }: { r: SiteRequest;
                     <WhatsAppIcon className="size-4" /> WhatsApp
                   </a>
                   <a href={telLink(r.phone)} className="btn btn-outline btn-sm">
-                    <Phone className="size-3.5" /> Call
+                    <Phone className="size-3.5" /> {t('Call')}
                   </a>
                 </>
               )}
               {r.email && (
                 <a href={`mailto:${r.email}?subject=${encodeURIComponent(`Sunview ${r.ref}`)}`} className="btn btn-outline btn-sm">
-                  <Mail className="size-3.5" /> Email
+                  <Mail className="size-3.5" /> {t('Email')}
                 </a>
               )}
             </div>
             <dl className="grid grid-cols-[7rem_1fr] gap-x-4 gap-y-2 text-sm">
-              <dt className="text-stone">Received</dt>
+              <dt className="text-stone">{t('Received')}</dt>
               <dd>{new Date(r.created_at.replace(' ', 'T') + 'Z').toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</dd>
               {r.phone && (
                 <>
-                  <dt className="text-stone">Phone</dt>
+                  <dt className="text-stone">{t('Phone')}</dt>
                   <dd>{r.phone}</dd>
                 </>
               )}
               {r.email && (
                 <>
-                  <dt className="text-stone">Email</dt>
+                  <dt className="text-stone">{t('Email')}</dt>
                   <dd className="break-all">{r.email}</dd>
                 </>
               )}
               {(r.address || r.city) && (
                 <>
-                  <dt className="text-stone">Address</dt>
+                  <dt className="text-stone">{t('Address')}</dt>
                   <dd className="flex gap-1.5">
                     <MapPin className="mt-0.5 size-3.5 shrink-0 text-gold" />
                     <span className="whitespace-pre-line">{[r.address, r.city].filter(Boolean).join(', ')}</span>
@@ -92,20 +97,20 @@ function RequestRow({ r, open, onToggle, onChange, onDelete }: { r: SiteRequest;
               )}
               {details.map(([k, v]) => (
                 <div key={k} className="contents">
-                  <dt className="text-stone">{DETAIL_LABEL[k] ?? k}</dt>
+                  <dt className="text-stone">{t(DETAIL_LABEL[k] ?? k)}</dt>
                   <dd>{v}</dd>
                 </div>
               ))}
             </dl>
             {r.message && (
               <div>
-                <p className="label">Message</p>
+                <p className="label">{t('Message')}</p>
                 <p className="whitespace-pre-line rounded-xl bg-ivory p-4 text-sm">{r.message}</p>
               </div>
             )}
             {r.items.length > 0 && (
               <div>
-                <p className="label">Items</p>
+                <p className="label">{t('Items')}</p>
                 <ul className="divide-y divide-ink/[0.06] rounded-xl border border-ink/[0.07]">
                   {r.items.map((i, k) => (
                     <li key={k} className="flex items-center gap-3 p-3">
@@ -116,14 +121,14 @@ function RequestRow({ r, open, onToggle, onChange, onDelete }: { r: SiteRequest;
                         </a>{' '}
                         {i.code && <span className="text-xs text-stone">{i.code}</span>}
                         <p className="text-xs text-taupe">
-                          {i.layout} · {i.size} · qty {i.qty}
+                          {i.layout} · {i.size} · {t('qty {n}', { n: i.qty })}
                         </p>
                       </div>
                       <span className="text-sm">{money(i.price == null ? null : i.price * i.qty)}</span>
                     </li>
                   ))}
                   <li className="flex justify-between p-3 text-sm font-medium">
-                    <span>Total</span>
+                    <span>{t('Total')}</span>
                     <span>{money(r.total)}</span>
                   </li>
                 </ul>
@@ -131,9 +136,9 @@ function RequestRow({ r, open, onToggle, onChange, onDelete }: { r: SiteRequest;
             )}
             {r.image && (
               <div>
-                <p className="label">Customer's photo</p>
+                <p className="label">{t("Customer's photo")}</p>
                 <a href={r.image} target="_blank" rel="noreferrer">
-                  <img src={sm(r.image)} alt="Uploaded by the customer" className="max-h-64 rounded-xl" />
+                  <img src={sm(r.image)} alt="" className="max-h-64 rounded-xl" />
                 </a>
               </div>
             )}
@@ -141,21 +146,28 @@ function RequestRow({ r, open, onToggle, onChange, onDelete }: { r: SiteRequest;
 
           <div className="space-y-4">
             <div>
-              <p className="label">Status</p>
+              <p className="label">{t('Status')}</p>
               <div className="flex flex-wrap gap-1.5">
                 {STATUSES.map((s) => (
                   <button key={s} onClick={() => update({ status: s })} className={`rounded-full px-3 py-1.5 text-xs capitalize transition ${r.status === s ? STATUS_STYLE[s] + ' ring-1 ring-current' : 'bg-ink/5 text-taupe hover:bg-ink/10'}`}>
-                    {s}
+                    {t(s)}
                   </button>
                 ))}
               </div>
             </div>
             <label className="block">
-              <span className="label">Private notes</span>
-              <textarea value={note} onChange={(e) => setNote(e.target.value)} onBlur={() => note !== r.admin_note && update({ admin_note: note })} rows={5} className="field text-sm" placeholder="Delivery date, payment received, design changes… (saved automatically)" />
+              <span className="label">{t('Private notes')}</span>
+              <textarea
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                onBlur={() => note !== r.admin_note && update({ admin_note: note })}
+                rows={5}
+                className="field text-sm"
+                placeholder={t('Delivery date, payment received, design changes… (saved automatically)')}
+              />
             </label>
             <button onClick={onDelete} className="flex items-center gap-1.5 text-xs text-stone hover:text-ruby">
-              <Trash2 className="size-3.5" /> Delete permanently
+              <Trash2 className="size-3.5" /> {t('Delete permanently')}
             </button>
           </div>
         </div>
@@ -165,7 +177,8 @@ function RequestRow({ r, open, onToggle, onChange, onDelete }: { r: SiteRequest;
 }
 
 export default function Requests() {
-  useTitle('Orders & Enquiries · Admin')
+  const t = useT()
+  useTitle(`${t('Orders & Enquiries')} · Admin`)
   const { refreshCount } = useAdmin()
   const reqs = useApi<SiteRequest[]>('/admin/requests')
   const [params, setParams] = useSearchParams()
@@ -191,48 +204,48 @@ export default function Requests() {
   }
 
   const remove = async (r: SiteRequest) => {
-    if (!confirm(`Delete ${r.ref} from ${r.name}? This cannot be undone.`)) return
+    if (!confirm(t('Delete {ref} from {name}? This cannot be undone.', { ref: r.ref, name: r.name }))) return
     try {
       await api(`/admin/requests/${r.id}`, { method: 'DELETE' })
       reqs.setData((prev) => prev?.filter((x) => x.id !== r.id) ?? null)
       refreshCount()
     } catch (e) {
-      toast.error((e as Error).message)
+      toast.error(t((e as Error).message))
     }
   }
 
   if (reqs.loading && !reqs.data) return <Loading />
   if (reqs.error) return <ErrorBox error={reqs.error} onRetry={reqs.reload} />
-  const count = (t: keyof typeof TYPES) => (reqs.data ?? []).filter((r) => (t === 'all' || r.type === t) && r.status === 'new').length
+  const count = (k: keyof typeof TYPES) => (reqs.data ?? []).filter((r) => (k === 'all' || r.type === k) && r.status === 'new').length
 
   return (
     <>
-      <PageTitle title="Orders & Enquiries" text="Everything customers send from the website: cart orders, custom art requests and contact messages.">
+      <PageTitle title={t('Orders & Enquiries')} text={t('Everything customers send from the website: cart orders, custom art requests and contact messages.')}>
         <button onClick={reqs.reload} className="btn btn-outline btn-sm">
-          Refresh
+          {t('Refresh')}
         </button>
       </PageTitle>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex gap-1 overflow-x-auto rounded-full bg-white p-1 no-scrollbar">
-          {(Object.keys(TYPES) as (keyof typeof TYPES)[]).map((t) => (
-            <button key={t} onClick={() => setType(t)} className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm transition ${type === t ? 'bg-ink text-ivory' : 'text-taupe hover:text-ink'}`}>
-              {TYPES[t]}
-              {count(t) > 0 && <span className="rounded-full bg-ruby px-1.5 text-[0.62rem] text-white">{count(t)}</span>}
+          {(Object.keys(TYPES) as (keyof typeof TYPES)[]).map((k) => (
+            <button key={k} onClick={() => setType(k)} className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm transition ${type === k ? 'bg-ink text-ivory' : 'text-taupe hover:text-ink'}`}>
+              {t(TYPES[k])}
+              {count(k) > 0 && <span className="rounded-full bg-ruby px-1.5 text-[0.62rem] text-white">{count(k)}</span>}
             </button>
           ))}
         </div>
         <select value={status} onChange={(e) => setStatus(e.target.value as typeof status)} className="field !w-auto !py-2 text-sm">
-          <option value="all">Any status</option>
-          <option value="open">Open (not completed)</option>
+          <option value="all">{t('Any status')}</option>
+          <option value="open">{t('Open (not completed)')}</option>
           {STATUSES.map((s) => (
             <option key={s} value={s}>
-              {s[0].toUpperCase() + s.slice(1)}
+              {t(s).charAt(0).toUpperCase() + t(s).slice(1)}
             </option>
           ))}
         </select>
       </div>
       {list.length === 0 ? (
-        <Card className="py-16 text-center text-sm text-stone">Nothing here yet.</Card>
+        <Card className="py-16 text-center text-sm text-stone">{t('Nothing here yet.')}</Card>
       ) : (
         <ul className="space-y-2">
           {list.map((r) => (

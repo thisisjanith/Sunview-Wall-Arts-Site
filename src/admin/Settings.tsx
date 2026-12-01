@@ -6,6 +6,7 @@ import { api } from '../lib/api'
 import { useTitle } from '../hooks/useTitle'
 import { Card, ErrorBox, Loading, PageTitle, useApi } from './ui'
 import { useAdmin } from './AdminRoot'
+import { useT } from './i18n'
 import { Spinner } from '../components/Loader'
 import type { Settings as SiteSettings } from '../lib/types'
 
@@ -47,21 +48,22 @@ const GROUPS: { title: string; text: string; fields: FieldDef[] }[] = [
 ]
 
 function Account() {
+  const t = useT()
   const { admin, setAdmin } = useAdmin()
   const [busy, setBusy] = useState(false)
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const form = e.currentTarget
     const fd = new FormData(form)
-    if (fd.get('next') !== fd.get('confirm')) return toast.error('The new passwords do not match.')
+    if (fd.get('next') !== fd.get('confirm')) return toast.error(t('The new passwords do not match.'))
     setBusy(true)
     try {
       const res = await api<{ email: string }>('/admin/password', { body: { email: fd.get('email'), current: fd.get('current'), next: fd.get('next') } })
       setAdmin({ email: res.email, mustChange: false })
-      toast.success('Your login details are updated')
+      toast.success(t('Your login details are updated'))
       form.reset()
     } catch (err) {
-      toast.error((err as Error).message)
+      toast.error(t((err as Error).message))
     } finally {
       setBusy(false)
     }
@@ -71,29 +73,29 @@ function Account() {
       <form onSubmit={submit} id="account" className="scroll-mt-24">
         <div className="flex items-center gap-2">
           <KeyRound className="size-5 text-gold" />
-          <h2 className="text-2xl">Your login</h2>
+          <h2 className="text-2xl">{t('Your login')}</h2>
         </div>
-        <p className="mt-1 text-sm text-taupe">Change the email and password you use to sign in to this panel.</p>
+        <p className="mt-1 text-sm text-taupe">{t('Change the email and password you use to sign in to this panel.')}</p>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <label className="block sm:col-span-2">
-            <span className="label">Login email</span>
+            <span className="label">{t('Login email')}</span>
             <input name="email" type="email" defaultValue={admin.email} required className="field" autoComplete="username" />
           </label>
           <label className="block sm:col-span-2">
-            <span className="label">Current password</span>
+            <span className="label">{t('Current password')}</span>
             <input name="current" type="password" required className="field" autoComplete="current-password" />
           </label>
           <label className="block">
-            <span className="label">New password</span>
+            <span className="label">{t('New password')}</span>
             <input name="next" type="password" required minLength={8} className="field" autoComplete="new-password" />
           </label>
           <label className="block">
-            <span className="label">Repeat new password</span>
+            <span className="label">{t('Repeat new password')}</span>
             <input name="confirm" type="password" required minLength={8} className="field" autoComplete="new-password" />
           </label>
         </div>
         <button disabled={busy} className="btn btn-dark btn-sm mt-5">
-          {busy && <Spinner className="size-4" />} Update login
+          {busy && <Spinner className="size-4" />} {t('Update login')}
         </button>
       </form>
     </Card>
@@ -101,7 +103,8 @@ function Account() {
 }
 
 export default function Settings() {
-  useTitle('Settings · Admin')
+  const t = useT()
+  useTitle(`${t('Settings')} · Admin`)
   const { hash } = useLocation()
   const settings = useApi<SiteSettings>('/admin/settings')
   const [form, setForm] = useState<SiteSettings | null>(null)
@@ -120,9 +123,9 @@ export default function Settings() {
     setBusy(true)
     try {
       setForm(await api<SiteSettings>('/admin/settings', { method: 'PUT', body: form }))
-      toast.success('Settings saved. The website is updated.')
+      toast.success(t('Settings saved. The website is updated.'))
     } catch (err) {
-      toast.error((err as Error).message)
+      toast.error(t((err as Error).message))
     } finally {
       setBusy(false)
     }
@@ -134,23 +137,23 @@ export default function Settings() {
 
   return (
     <>
-      <PageTitle title="Settings" text="Your business details, website text and login." />
+      <PageTitle title={t('Settings')} text={t('Your business details, website text and login.')} />
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <form onSubmit={save} className="space-y-6">
           {GROUPS.map((g) => (
             <Card key={g.title}>
-              <h2 className="text-2xl">{g.title}</h2>
-              <p className="mt-1 text-sm text-taupe">{g.text}</p>
+              <h2 className="text-2xl">{t(g.title)}</h2>
+              <p className="mt-1 text-sm text-taupe">{t(g.text)}</p>
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 {g.fields.map((f) => (
                   <label key={f.key} className={`block ${f.long ? 'sm:col-span-2' : ''}`}>
-                    <span className="label">{f.label}</span>
+                    <span className="label">{t(f.label)}</span>
                     {f.long ? (
                       <textarea value={form[f.key]} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} rows={3} className="field" placeholder={f.placeholder} />
                     ) : (
                       <input value={form[f.key]} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} className="field" placeholder={f.placeholder} />
                     )}
-                    {f.hint && <span className="mt-1 block text-xs text-stone">{f.hint}</span>}
+                    {f.hint && <span className="mt-1 block text-xs text-stone">{t(f.hint)}</span>}
                   </label>
                 ))}
               </div>
@@ -158,7 +161,7 @@ export default function Settings() {
           ))}
           <div className="sticky bottom-4 z-10">
             <button disabled={busy} className="btn btn-gold w-full shadow-xl">
-              {busy && <Spinner className="size-4" />} Save settings
+              {busy && <Spinner className="size-4" />} {t('Save settings')}
             </button>
           </div>
         </form>
@@ -168,11 +171,13 @@ export default function Settings() {
           <Card>
             <div className="flex items-center gap-2">
               <Download className="size-5 text-gold" />
-              <h2 className="text-2xl">Backup</h2>
+              <h2 className="text-2xl">{t('Backup')}</h2>
             </div>
-            <p className="mt-1 text-sm text-taupe">Download a copy of your database (artworks, prices, orders and settings). Keep it somewhere safe, like Google Drive. Uploaded images are stored in the server's data/uploads folder.</p>
+            <p className="mt-1 text-sm text-taupe">
+              {t("Download a copy of your database (artworks, prices, orders and settings). Keep it somewhere safe, like Google Drive. Uploaded images are stored in the server's data/uploads folder.")}
+            </p>
             <a href="/api/admin/backup" className="btn btn-outline btn-sm mt-5">
-              <Download className="size-4" /> Download backup
+              <Download className="size-4" /> {t('Download backup')}
             </a>
           </Card>
         </div>
