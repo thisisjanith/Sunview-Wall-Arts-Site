@@ -141,8 +141,9 @@ export default function ArtworkPage() {
     })
   }
 
+  // The page link goes first: WhatsApp turns it into a preview card with the artwork picture
   const whatsappText = layout && size
-    ? `Hi Sunview! I'm interested in "${art.title}"${art.code ? ` (${art.code})` : ''}.\nLayout: ${layout.name}\nSize: ${sizeLabel(layout, size)}\nPrice: ${money(size.price)}\nQuantity: ${qty}\n${window.location.href}`
+    ? `${window.location.origin}/artwork/${art.slug}\n\nHi Sunview! I'm interested in "${art.title}"${art.code ? ` (${art.code})` : ''}.\nLayout: ${layout.name}\nSize: ${sizeLabel(layout, size)}\nPrice: ${money(size.price)}\nQuantity: ${qty}`
     : ''
 
   const share = async () => {

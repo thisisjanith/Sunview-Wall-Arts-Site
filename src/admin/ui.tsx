@@ -87,13 +87,14 @@ export function ErrorBox({ error, onRetry }: { error: string; onRetry?: () => vo
   )
 }
 
-/** Resize in the browser, then upload the image + thumbnail pair. */
+/** Resize in the browser, then upload the image, its thumbnail and its link-preview JPEG. */
 async function uploadFile(file: File) {
-  const { image, thumb } = await prepareImage(file)
+  const { image, thumb, share } = await prepareImage(file)
   const ext = image.type === 'image/webp' ? 'webp' : 'jpg'
   const form = new FormData()
   form.append('image', image, `image.${ext}`)
   form.append('thumb', thumb, `thumb.${ext}`)
+  form.append('share', share, 'share.jpg')
   return (await api<{ url: string }>('/admin/upload', { form })).url
 }
 

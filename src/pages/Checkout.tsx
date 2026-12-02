@@ -24,12 +24,19 @@ interface Placed {
   message: string
 }
 
-/** The WhatsApp message the customer sends us: everything needed to confirm the order. */
+/**
+ * The WhatsApp message the customer sends us: everything needed to confirm the order.
+ * The first artwork's link goes at the top so WhatsApp shows it as a preview card with the picture;
+ * every item also carries its own link.
+ */
 function orderMessage(p: Placed) {
+  const link = (slug: string) => `${window.location.origin}/artwork/${slug}`
   return [
+    p.items[0] ? link(p.items[0].slug) : '',
+    '',
     `Hi Sunview! I'd like to place an order (ref ${p.ref}).`,
     '',
-    ...p.items.map((i, k) => `${k + 1}. ${i.title}${i.code ? ` (${i.code})` : ''}\n   ${i.layout}, ${i.size}\n   Qty ${i.qty}: ${money(i.price == null ? null : i.price * i.qty)}`),
+    ...p.items.map((i, k) => `${k + 1}. ${i.title}${i.code ? ` (${i.code})` : ''}\n   ${i.layout}, ${i.size}\n   Qty ${i.qty}: ${money(i.price == null ? null : i.price * i.qty)}${p.items.length > 1 ? `\n   ${link(i.slug)}` : ''}`),
     '',
     `Total: ${money(p.total)}`,
     '',

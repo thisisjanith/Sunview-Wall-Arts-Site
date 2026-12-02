@@ -110,7 +110,7 @@ adminApi.post('/upload', async (c) => {
   const form = await c.req.formData().catch(() => null)
   if (!form?.get('image')) throw new BadRequest('No images received. Use JPG, PNG or WebP files under 25 MB.')
   try {
-    return c.json({ url: await saveImagePair(c.env, form.get('image'), form.get('thumb')) })
+    return c.json({ url: await saveImagePair(c.env, form.get('image'), form.get('thumb'), '', form.get('share')) })
   } catch (e) {
     throw new BadRequest((e as Error).message)
   }

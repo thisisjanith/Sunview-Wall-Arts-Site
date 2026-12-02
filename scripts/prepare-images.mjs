@@ -15,6 +15,7 @@
 import sharp from 'sharp'
 import fs from 'node:fs'
 import path from 'node:path'
+import { shareJpeg } from './make-share-images.mjs'
 
 const SRC = path.resolve(process.argv[2] ?? '..')
 const POSTER_DIR = path.join(SRC, 'images')
@@ -151,6 +152,7 @@ for (const [code, box] of POSTERS) {
 
   await save(src.clone(), `art/${code}-poster`, 1080)
   await save(src.clone().extract(ROOM), `art/${code}-room`, 1080)
+  await shareJpeg(path.join(OUT, `art/${code}-room.webp`), path.join(OUT, `art/${code}-room-og.jpg`))
 
   if (box) {
     const { data } = await src.clone().greyscale().raw().toBuffer({ resolveWithObject: true })
@@ -159,6 +161,7 @@ for (const [code, box] of POSTERS) {
     const inset = Math.round(Math.min(x2 - x1, y2 - y1) * 0.012) + 2
     const rect = { left: x1 + inset, top: y1 + inset, width: x2 - x1 - inset * 2, height: y2 - y1 - inset * 2 }
     await save(src.clone().extract(rect), `art/${code}-art`, 1400)
+    await shareJpeg(path.join(OUT, `art/${code}-art.webp`), path.join(OUT, `art/${code}-art-og.jpg`))
     report.push(`${code}: ${rect.width}x${rect.height}`)
   } else {
     report.push(`${code}: room only`)

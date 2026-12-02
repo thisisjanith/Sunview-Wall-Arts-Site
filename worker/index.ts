@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import { getSettings, mapArtwork, mapCollection, type App, type Ctx } from './lib'
 import { publicApi } from './public'
 import { adminApi } from './admin'
-import { serveUpload } from './images'
+import { serveUpload, shareImageUrl } from './images'
 
 const app = new Hono<App>()
 
@@ -74,7 +74,7 @@ async function headFor(c: Ctx) {
     if (a) {
       title = `${a.title} | ${brand}`
       description = (a.description as string) || description
-      if (a.images[0]) image = abs(a.images[0])
+      if (a.images[0]) image = abs(shareImageUrl(a.images[0]))
       type = 'product'
       jsonLd = { '@context': 'https://schema.org', '@type': 'Product', name: a.title, sku: a.code || undefined, description, image, brand: { '@type': 'Brand', name: brand } }
     }
@@ -83,7 +83,7 @@ async function headFor(c: Ctx) {
     if (k) {
       title = `${k.name} | ${brand}`
       description = (k.description as string) || description
-      if (k.cover) image = abs(k.cover as string)
+      if (k.cover) image = abs(shareImageUrl(k.cover as string))
     }
   } else if (PAGE_TITLES[path]) {
     title = `${PAGE_TITLES[path][0]} | ${brand}`
