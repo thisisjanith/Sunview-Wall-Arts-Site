@@ -18,7 +18,7 @@ import { WhatsAppIcon } from '../components/BrandIcons'
 import { PageLoader } from '../components/Loader'
 import NotFound from './NotFound'
 import { arrange } from '../lib/layouts'
-import { defaultOffer, offersFor } from '../lib/offers'
+import { defaultOffer, offersFor, startIndex } from '../lib/offers'
 import type { Layout, Size } from '../lib/types'
 
 type View = 'preview' | 'room' | 'photos'
@@ -93,7 +93,7 @@ export default function ArtworkPage() {
     if (!art) return
     const def = defaultOffer(art, offers)
     setLayoutId(def?.layout.id ?? null)
-    setSizeIndex(def ? Math.min(1, def.sizes.length - 1) : 0)
+    setSizeIndex(def ? startIndex(def.sizes) : 0)
     setQty(1)
     setView(art.images[0] && !isRoomShot(art.images[0]) ? 'preview' : 'photos')
   }, [art?.id, offers.length]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -116,7 +116,7 @@ export default function ArtworkPage() {
   const choose = (id: number) => {
     const o = offers.find((x) => x.layout.id === id)
     setLayoutId(id)
-    if (o) setSizeIndex(Math.min(1, o.sizes.length - 1))
+    if (o) setSizeIndex(startIndex(o.sizes))
   }
 
   const addToCart = () => {

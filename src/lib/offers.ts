@@ -38,3 +38,13 @@ export function artFromPrice(art: Pick<Artwork, 'options'> | undefined, layouts:
     .filter((p): p is number => p != null)
   return prices.length ? Math.min(...prices) : null
 }
+
+/** Index of the size selected first: the cheapest priced size (sizes are smallest first), else the smallest. */
+export function startIndex(sizes: Size[]) {
+  let best = 0
+  sizes.forEach((s, i) => {
+    const cur = sizes[best].price
+    if (s.price != null && (cur == null || s.price < cur)) best = i
+  })
+  return best
+}

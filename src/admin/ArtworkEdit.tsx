@@ -10,7 +10,7 @@ import { Card, ErrorBox, ImageManager, Loading, Toggle, useApi } from './ui'
 import { Spinner } from '../components/Loader'
 import PanelArt from '../components/PanelArt'
 import LayoutIcon from '../components/LayoutIcon'
-import { isOffered } from '../lib/offers'
+import { isOffered, startIndex } from '../lib/offers'
 import type { ArtOption, Artwork, Collection, Layout, Size } from '../lib/types'
 
 type Draft = Pick<Artwork, 'title' | 'code' | 'collection_id' | 'description' | 'images' | 'layout_id' | 'options' | 'featured' | 'badge' | 'published'>
@@ -108,7 +108,8 @@ export default function ArtworkEdit() {
   if (error) return <ErrorBox error={error} />
   const layout = lays.data?.find((l) => l.id === draft.layout_id)
   const ticked = layout ? chosen(layout).sort(bySize) : []
-  const size = ticked[Math.min(1, ticked.length - 1)] ?? layout?.sizes[Math.min(1, layout.sizes.length - 1)]
+  const pool = ticked.length ? ticked : layout ? [...layout.sizes].sort(bySize) : []
+  const size = pool[startIndex(pool)]
 
   return (
     <form onSubmit={save}>
