@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
 import { Search, SlidersHorizontal, X } from 'lucide-react'
 import { useSite } from '../lib/site'
-import { fromPrice } from '../lib/format'
+import { artFromPrice, offersFor } from '../lib/offers'
 import { useTitle } from '../hooks/useTitle'
 import PageHeader from '../components/PageHeader'
 import ArtCard from '../components/ArtCard'
@@ -28,7 +28,7 @@ type PanelKey = keyof typeof PANEL_FILTERS
 
 export default function Gallery() {
   useTitle('Gallery')
-  const { artworks, collections, loading, layoutById } = useSite()
+  const { artworks, collections, layouts, loading } = useSite()
   const [params, setParams] = useSearchParams()
   const col = params.get('c') ?? ''
   const q = params.get('q') ?? ''
@@ -44,12 +44,13 @@ export default function Gallery() {
 
   const list = useMemo(() => {
     const term = q.trim().toLowerCase()
-    const price = (a: Artwork) => fromPrice(layoutById(a.layout_id)) ?? Infinity
+    const price = (a: Artwork) => artFromPrice(a, layouts) ?? Infinity
     let out = artworks.filter((a) => {
       if (col && a.collection_slug !== col) return false
       if (panels !== 'all') {
-        const shape = layoutById(a.layout_id)?.shape
-        if (panels === 'single' ? shape !== 'single' : shape === 'single') return false
+        // Matches if any of the layouts the piece is offered in fits the filter
+        const shapes = offersFor(a, layouts).map((o) => o.layout.shape)
+        if (panels === 'single' ? !shapes.includes('single') : !shapes.some((s) => s !== 'single')) return false
       }
       if (!term) return true
       return [a.title, a.description, a.code, a.collection_name].join(' ').toLowerCase().includes(term)
@@ -61,7 +62,7 @@ export default function Gallery() {
     if (sort === 'price-desc') out.sort((a, b) => (price(b) === Infinity ? -1 : price(b)) - (price(a) === Infinity ? -1 : price(a)))
     if (sort === 'name') out.sort((a, b) => a.title.localeCompare(b.title))
     return out
-  }, [artworks, col, q, sort, panels, layoutById])
+  }, [artworks, col, q, sort, panels, layouts])
 
   const active = collections.find((c) => c.slug === col)
 

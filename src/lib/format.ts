@@ -6,7 +6,7 @@ export const money = (n: number | null | undefined) => (n == null ? 'Price on re
 export const sm = (url: string | undefined) =>
   url && /^\/(art|uploads)\/.+\.(webp|jpg|png)$/.test(url) && !/-sm\.(webp|jpg|png)$/.test(url) ? url.replace(/\.(webp|jpg|png)$/, '-sm.$1') : url ?? ''
 
-export const PANEL_COUNT = { single: 1, double: 2, triple: 3, grid4: 4, five: 5 } as const
+export const PANEL_COUNT = { single: 1, double: 2, triple: 3, grid4: 4, five: 5, stack3: 3, column4: 4, grid9: 9 } as const
 
 export function sizeLabel(layout: Pick<Layout, 'shape' | 'measure'>, size: Size) {
   const base = `${size.w} × ${size.h} in`

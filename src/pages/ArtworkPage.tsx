@@ -18,6 +18,7 @@ import { WhatsAppIcon } from '../components/BrandIcons'
 import { PageLoader } from '../components/Loader'
 import NotFound from './NotFound'
 import { arrange } from '../lib/layouts'
+import { defaultOffer, offersFor } from '../lib/offers'
 import type { Layout, Size } from '../lib/types'
 
 type View = 'preview' | 'room' | 'photos'
@@ -71,7 +72,7 @@ function Lightbox({ images, index, onClose, onIndex }: { images: string[]; index
 
 export default function ArtworkPage() {
   const { slug } = useParams()
-  const { artworks, layouts, settings, loading, layoutById } = useSite()
+  const { artworks, layouts, settings, loading } = useSite()
   const cart = useCart()
   const art = artworks.find((a) => a.slug === slug)
   useTitle(art?.title)
@@ -84,18 +85,22 @@ export default function ArtworkPage() {
   const [wall, setWall] = useState<string>(WALLS[0].color)
   const [lightbox, setLightbox] = useState<number | null>(null)
 
+  // Only the layouts and sizes printed for this piece (sizes smallest first)
+  const offers = useMemo(() => offersFor(art, layouts), [art, layouts])
+
   // Reset choices when moving between artworks
   useEffect(() => {
     if (!art) return
-    const def = layoutById(art.layout_id)
-    setLayoutId(def?.id ?? null)
+    const def = defaultOffer(art, offers)
+    setLayoutId(def?.layout.id ?? null)
     setSizeIndex(def ? Math.min(1, def.sizes.length - 1) : 0)
     setQty(1)
     setView(art.images[0] && !isRoomShot(art.images[0]) ? 'preview' : 'photos')
-  }, [art?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [art?.id, offers.length]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const layout = layouts.find((l) => l.id === layoutId) ?? layoutById(art?.layout_id)
-  const size = layout?.sizes[Math.min(sizeIndex, (layout?.sizes.length ?? 1) - 1)]
+  const offer = offers.find((o) => o.layout.id === layoutId) ?? defaultOffer(art, offers)
+  const layout = offer?.layout
+  const size = offer?.sizes[Math.min(sizeIndex, offer.sizes.length - 1)]
 
   const related = useMemo(() => {
     if (!art) return []
@@ -109,9 +114,9 @@ export default function ArtworkPage() {
 
   const photos = art.images
   const choose = (id: number) => {
-    const l = layouts.find((x) => x.id === id)
+    const o = offers.find((x) => x.layout.id === id)
     setLayoutId(id)
-    if (l) setSizeIndex(Math.min(1, l.sizes.length - 1))
+    if (o) setSizeIndex(Math.min(1, o.sizes.length - 1))
   }
 
   const addToCart = () => {
@@ -246,13 +251,13 @@ export default function ArtworkPage() {
             {/* Layout */}
             <div className="mt-8">
               <div className="flex items-baseline justify-between">
-                <p className="label">Layout</p>
+                <p className="label">{offers.length > 1 ? 'Layout' : 'Layout available'}</p>
                 <Link to="/sizes" className="text-xs text-gold-deep underline-offset-4 hover:underline">
                   Compare all sizes
                 </Link>
               </div>
               <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
-                {layouts.map((l) => (
+                {offers.map(({ layout: l }) => (
                   <button
                     key={l.id}
                     onClick={() => choose(l.id)}
@@ -275,13 +280,13 @@ export default function ArtworkPage() {
             </div>
 
             {/* Size */}
-            {layout && (
+            {offer && layout && (
               <div className="mt-7">
                 <p className="label">
                   Size {layout.measure === 'panel' && <span className="normal-case tracking-normal text-stone">(per panel)</span>}
                 </p>
                 <div className="grid gap-2 sm:grid-cols-2">
-                  {layout.sizes.map((s, i) => {
+                  {offer.sizes.map((s, i) => {
                     const active = s === size
                     return (
                       <button

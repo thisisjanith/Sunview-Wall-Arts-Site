@@ -1,20 +1,22 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
-import { ArrowLeft, ExternalLink, Trash2 } from 'lucide-react'
+import { ArrowLeft, Check, ExternalLink, Star, Trash2 } from 'lucide-react'
 import { api } from '../lib/api'
-import { fromPrice, sizeLabel } from '../lib/format'
+import { sizeLabel } from '../lib/format'
 import { useMoney, useT } from './i18n'
 import { useTitle } from '../hooks/useTitle'
 import { Card, ErrorBox, ImageManager, Loading, Toggle, useApi } from './ui'
 import { Spinner } from '../components/Loader'
 import PanelArt from '../components/PanelArt'
 import LayoutIcon from '../components/LayoutIcon'
-import type { Artwork, Collection, Layout } from '../lib/types'
+import { isOffered } from '../lib/offers'
+import type { ArtOption, Artwork, Collection, Layout, Size } from '../lib/types'
 
-type Draft = Pick<Artwork, 'title' | 'code' | 'collection_id' | 'description' | 'images' | 'layout_id' | 'featured' | 'badge' | 'published'>
+type Draft = Pick<Artwork, 'title' | 'code' | 'collection_id' | 'description' | 'images' | 'layout_id' | 'options' | 'featured' | 'badge' | 'published'>
 
-const EMPTY: Draft = { title: '', code: '', collection_id: null, description: '', images: [], layout_id: null, featured: false, badge: '', published: true }
+const EMPTY: Draft = { title: '', code: '', collection_id: null, description: '', images: [], layout_id: null, options: [], featured: false, badge: '', published: true }
+const bySize = (a: Size, b: Size) => a.w * a.h - b.w * b.h
 const BADGES = ['', 'New', 'Bestseller', 'Signature', 'Limited', 'Sale']
 
 export default function ArtworkEdit() {
@@ -36,7 +38,7 @@ export default function ArtworkEdit() {
     if (isNew) return
     api<Artwork>(`/admin/artworks/${id}`)
       .then((a) => {
-        setDraft({ title: a.title, code: a.code, collection_id: a.collection_id, description: a.description, images: a.images, layout_id: a.layout_id, featured: a.featured, badge: a.badge, published: a.published })
+        setDraft({ title: a.title, code: a.code, collection_id: a.collection_id, description: a.description, images: a.images, layout_id: a.layout_id, options: a.options ?? [], featured: a.featured, badge: a.badge, published: a.published })
         setSlug(a.slug)
       })
       .catch((e) => setError(e.message))
@@ -46,19 +48,34 @@ export default function ArtworkEdit() {
   // Sensible defaults for a new piece
   useEffect(() => {
     if (!isNew) return
-    setDraft((d) => ({
-      ...d,
-      collection_id: d.collection_id ?? cols.data?.[0]?.id ?? null,
-      layout_id: d.layout_id ?? lays.data?.[0]?.id ?? null,
-    }))
-  }, [isNew, cols.data, lays.data])
+    setDraft((d) => ({ ...d, collection_id: d.collection_id ?? cols.data?.[0]?.id ?? null }))
+  }, [isNew, cols.data])
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft((d) => ({ ...d, [k]: v }))
+
+  /** Tick / untick sizes of one layout. The layout shown first follows the ticked layouts. */
+  const setSizes = (layout: Layout, sizes: Size[]) =>
+    setDraft((d) => {
+      const others = d.options.filter((o) => o.layout !== layout.id)
+      const mine: ArtOption[] = sizes.length ? [{ layout: layout.id, sizes: [...sizes].sort(bySize).map((s) => [s.w, s.h] as [number, number]) }] : []
+      // keep the layouts in the same order as on the Sizes & Prices page
+      const order = (id: number) => lays.data?.findIndex((l) => l.id === id) ?? 0
+      const options = [...others, ...mine].sort((a, b) => order(a.layout) - order(b.layout))
+      const layout_id = options.some((o) => o.layout === d.layout_id) ? d.layout_id : (options[0]?.layout ?? d.layout_id)
+      return { ...d, options, layout_id }
+    })
+  const chosen = (l: Layout) => l.sizes.filter((s) => isOffered(draft.options, l.id, s))
+  const toggleSize = (l: Layout, s: Size) => {
+    const now = chosen(l)
+    setSizes(l, now.includes(s) ? now.filter((x) => x !== s) : [...now, s])
+  }
+  const toggleLayout = (l: Layout) => setSizes(l, chosen(l).length ? [] : l.sizes)
 
   const save = async (e: FormEvent) => {
     e.preventDefault()
     if (!draft.title.trim()) return toast.error(t('Please give the artwork a title.'))
     if (!draft.images.length) return toast.error(t('Please upload at least one image.'))
+    if (isNew && !draft.options.length) return toast.error(t('Please tick the sizes this artwork is sold in.'))
     setSaving(true)
     try {
       if (isNew) {
@@ -90,7 +107,8 @@ export default function ArtworkEdit() {
   if (loading) return <Loading />
   if (error) return <ErrorBox error={error} />
   const layout = lays.data?.find((l) => l.id === draft.layout_id)
-  const size = layout?.sizes[Math.min(1, layout.sizes.length - 1)]
+  const ticked = layout ? chosen(layout).sort(bySize) : []
+  const size = ticked[Math.min(1, ticked.length - 1)] ?? layout?.sizes[Math.min(1, layout.sizes.length - 1)]
 
   return (
     <form onSubmit={save}>
@@ -151,23 +169,58 @@ export default function ArtworkEdit() {
           </Card>
 
           <Card>
-            <h2 className="text-2xl">{t('Recommended layout')}</h2>
-            <p className="mb-4 mt-1 text-sm text-taupe">{t('This is selected first on the artwork page and sets the "from" price. Customers can still choose any other layout.')}</p>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {lays.data?.map((l) => (
-                <button
-                  type="button"
-                  key={l.id}
-                  onClick={() => set('layout_id', l.id)}
-                  className={`flex items-center gap-3 rounded-xl border p-3 text-left transition ${l.id === draft.layout_id ? 'border-gold bg-gold/10 text-gold-deep' : 'border-ink/10 text-stone hover:border-ink/30'}`}
-                >
-                  <LayoutIcon layout={l} className="h-7 w-10 shrink-0" />
-                  <span className="min-w-0">
-                    <span className="block text-xs font-medium leading-snug text-ink">{l.name}</span>
-                    <span className="block text-[0.7rem]">{t('from {price}', { price: money(fromPrice(l)) })}</span>
-                  </span>
-                </button>
-              ))}
+            <h2 className="text-2xl">{t('Layouts & sizes')}</h2>
+            <p className="mb-4 mt-1 text-sm text-taupe">{t("Tick the sizes printed on this artwork's poster. Customers only see the sizes you tick. The starred layout is shown first.")}</p>
+            {!isNew && !draft.options.length && <p className="mb-4 rounded-xl bg-gold/10 px-4 py-3 text-sm text-gold-deep">{t('Nothing ticked yet, so every layout and size is offered.')}</p>}
+            <div className="space-y-3">
+              {lays.data?.map((l) => {
+                const picked = chosen(l)
+                const on = picked.length > 0
+                const first = draft.layout_id === l.id
+                return (
+                  <div key={l.id} className={`rounded-xl border p-3 transition ${on ? 'border-gold/60 bg-gold/[0.06]' : 'border-ink/10'}`}>
+                    <div className="flex items-center gap-3">
+                      <button type="button" onClick={() => toggleLayout(l)} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-pressed={on}>
+                        <span className={`grid size-5 shrink-0 place-items-center rounded-md border ${on ? 'border-gold bg-gold text-white' : 'border-ink/25'}`}>{on && <Check className="size-3.5" strokeWidth={3} />}</span>
+                        <LayoutIcon layout={l} className={`h-7 w-10 shrink-0 ${on ? 'text-gold-deep' : 'text-stone'}`} />
+                        <span className="min-w-0">
+                          <span className="block text-sm font-medium leading-snug text-ink">{l.name}</span>
+                          {!l.active && <span className="block text-[0.7rem] text-stone">{t('Hidden on the website')}</span>}
+                        </span>
+                      </button>
+                      {on && (
+                        <button
+                          type="button"
+                          onClick={() => set('layout_id', l.id)}
+                          title={t('Show this layout first')}
+                          aria-label={t('Show this layout first')}
+                          className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-[0.7rem] transition ${first ? 'bg-gold text-white' : 'text-stone hover:bg-ink/5'}`}
+                        >
+                          <Star className="size-3.5" fill={first ? 'currentColor' : 'none'} />
+                          <span className="hidden sm:inline">{first ? t('Shown first') : t('Show first')}</span>
+                        </button>
+                      )}
+                    </div>
+                    <div className="mt-2.5 flex flex-wrap gap-1.5 sm:pl-8">
+                      {[...l.sizes].sort(bySize).map((sz) => {
+                        const active = picked.includes(sz)
+                        return (
+                          <button
+                            type="button"
+                            key={`${sz.w}x${sz.h}`}
+                            onClick={() => toggleSize(l, sz)}
+                            aria-pressed={active}
+                            className={`rounded-full border px-3 py-1.5 text-xs transition ${active ? 'border-ink bg-ink text-ivory' : 'border-ink/15 text-taupe hover:border-ink/40'}`}
+                          >
+                            {sizeLabel(l, sz)}
+                            <span className={active ? 'text-gold-light' : 'text-stone'}> · {sz.price == null ? t('On request') : money(sz.price)}</span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )
+              })}
             </div>
             {!lays.data?.length && (
               <p className="text-sm text-stone">

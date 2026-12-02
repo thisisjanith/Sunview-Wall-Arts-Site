@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
-import { getSettings, mapArtwork, mapCollection, mapLayout, mapRequest, rateLimit, SETTING_KEYS, str, uniqueSlug, type App, type Ctx, type Env } from './lib'
+import { getSettings, mapArtwork, mapCollection, mapLayout, mapRequest, rateLimit, SETTING_KEYS, str, uniqueSlug, type App, type ArtOption, type Ctx, type Env } from './lib'
 import { ensureAdmin, findAdmin, getSessionSecret, hashPassword, signToken, verifyPassword, verifyToken } from './auth'
 import { deleteImage, saveImagePair } from './images'
 
@@ -129,6 +129,18 @@ async function cleanupImages(env: Env, urls: string[]) {
 
 const IMAGE_URL = /^(\/uploads\/|\/art\/|https:\/\/)/
 const cleanImages = (list: unknown) => (Array.isArray(list) ? list.filter((u): u is string => typeof u === 'string' && IMAGE_URL.test(u)).slice(0, 12) : [])
+/** [{ layout, sizes: [[w, h], ...] }] — the layouts and sizes an artwork is sold in. */
+const cleanOptions = (list: unknown): ArtOption[] =>
+  (Array.isArray(list) ? list : [])
+    .slice(0, 30)
+    .map((o: { layout?: unknown; sizes?: unknown }) => ({
+      layout: Number(o?.layout),
+      sizes: (Array.isArray(o?.sizes) ? o.sizes : [])
+        .slice(0, 20)
+        .map((s: unknown) => (Array.isArray(s) ? [Number(s[0]), Number(s[1])] : [0, 0]) as [number, number])
+        .filter(([w, h]) => w > 0 && h > 0 && w < 1000 && h < 1000),
+    }))
+    .filter((o) => Number.isInteger(o.layout) && o.layout > 0 && o.sizes.length)
 const idOrNull = (v: unknown) => (v === null || v === '' || v === undefined ? null : Number.isInteger(Number(v)) ? Number(v) : null)
 const int = (v: unknown, fallback = 0) => (Number.isFinite(Number(v)) ? Math.round(Number(v)) : fallback)
 
@@ -157,6 +169,7 @@ function artworkFields(body: Record<string, unknown>, existing: Record<string, u
     description: str(m.description, 4000),
     images: JSON.stringify(cleanImages(m.images)),
     layout_id: idOrNull(m.layout_id),
+    options: JSON.stringify(cleanOptions(m.options)),
     featured: m.featured ? 1 : 0,
     badge: str(m.badge, 30),
     published: m.published === false || m.published === 0 ? 0 : 1,
@@ -171,9 +184,9 @@ adminApi.post('/artworks', async (c) => {
   if (body.sort === undefined) f.sort = ((await c.env.DB.prepare('SELECT MIN(sort) AS m FROM artworks').first<{ m: number | null }>())?.m ?? 0) - 1
   const slug = await uniqueSlug(c.env.DB, 'artworks', str(body.slug, 80) || f.title)
   const res = await c.env.DB.prepare(
-    'INSERT INTO artworks (slug, title, code, collection_id, description, images, layout_id, featured, badge, published, sort) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+    'INSERT INTO artworks (slug, title, code, collection_id, description, images, layout_id, options, featured, badge, published, sort) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
   )
-    .bind(slug, f.title, f.code, f.collection_id, f.description, f.images, f.layout_id, f.featured, f.badge, f.published, f.sort)
+    .bind(slug, f.title, f.code, f.collection_id, f.description, f.images, f.layout_id, f.options, f.featured, f.badge, f.published, f.sort)
     .run()
   return c.json(await getArtwork(c.env, res.meta.last_row_id), 201)
 })
@@ -185,9 +198,9 @@ adminApi.patch('/artworks/:id', async (c) => {
   const f = artworkFields(body, existing)
   const slug = body.slug ? await uniqueSlug(c.env.DB, 'artworks', str(body.slug, 80), existing.id as number) : (existing.slug as string)
   await c.env.DB.prepare(
-    `UPDATE artworks SET slug=?, title=?, code=?, collection_id=?, description=?, images=?, layout_id=?, featured=?, badge=?, published=?, sort=?, updated_at=datetime('now') WHERE id=?`,
+    `UPDATE artworks SET slug=?, title=?, code=?, collection_id=?, description=?, images=?, layout_id=?, options=?, featured=?, badge=?, published=?, sort=?, updated_at=datetime('now') WHERE id=?`,
   )
-    .bind(slug, f.title, f.code, f.collection_id, f.description, f.images, f.layout_id, f.featured, f.badge, f.published, f.sort, existing.id)
+    .bind(slug, f.title, f.code, f.collection_id, f.description, f.images, f.layout_id, f.options, f.featured, f.badge, f.published, f.sort, existing.id)
     .run()
   const kept = JSON.parse(f.images) as string[]
   c.executionCtx.waitUntil(cleanupImages(c.env, existing.images.filter((u) => !kept.includes(u))))
@@ -263,7 +276,7 @@ adminApi.delete('/collections/:id', async (c) => {
 })
 
 // ---------- Layouts, sizes & prices ----------
-const SHAPES = ['single', 'double', 'triple', 'grid4', 'five']
+const SHAPES = ['single', 'double', 'triple', 'grid4', 'five', 'stack3', 'column4', 'grid9']
 
 function layoutFields(body: Record<string, unknown>, existing: Record<string, unknown> = {}) {
   const m = { ...existing, ...body }

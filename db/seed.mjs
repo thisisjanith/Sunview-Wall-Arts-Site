@@ -90,19 +90,62 @@ export const collections = [
 // measure: 'overall' = sizes are the full arrangement, 'panel' = sizes are per panel
 // sizes: width x height in inches; price null = "on request"
 export const layouts = [
-  { slug: 'single-portrait', name: 'Single Panel · Portrait', shape: 'single', measure: 'overall', sizes: [[20, 30, 6500], [24, 36, 8500], [32, 48, 11500]] },
-  { slug: 'single-landscape', name: 'Single Panel · Landscape', shape: 'single', measure: 'overall', sizes: [[30, 20, 6500], [36, 24, 8500], [48, 32, 12500]] },
+  { slug: 'single-portrait', name: 'Single Panel · Portrait', shape: 'single', measure: 'overall', sizes: [[20, 30, 6500], [24, 36, 8500], [29, 44, null], [32, 48, 11500], [36, 54, null], [40, 60, null]] },
+  { slug: 'single-landscape', name: 'Single Panel · Landscape', shape: 'single', measure: 'overall', sizes: [[30, 20, 6500], [36, 24, 8500], [48, 32, 12500], [60, 40, null]] },
   { slug: 'single-wide', name: 'Single Panel · Wide', shape: 'single', measure: 'overall', sizes: [[48, 24, 9500], [60, 30, 13500], [72, 36, 18500], [98, 48, null]] },
   { slug: 'single-panoramic', name: 'Single Panel · Panoramic', shape: 'single', measure: 'overall', sizes: [[68, 20, 16500]] },
-  { slug: 'double', name: 'Two Panels', shape: 'double', measure: 'overall', sizes: [[36, 30, 11500], [44, 36, 13500]] },
-  { slug: 'triple-classic', name: 'Three Panels · Classic', shape: 'triple', measure: 'overall', sizes: [[48, 24, 13500], [60, 30, 15500], [72, 36, 18500]] },
+  { slug: 'double', name: 'Two Panels', shape: 'double', measure: 'overall', sizes: [[36, 30, 11500], [44, 36, 13500], [60, 50, null]] },
+  { slug: 'triple-classic', name: 'Three Panels · Classic', shape: 'triple', measure: 'overall', sizes: [[36, 18, null], [48, 24, 13500], [60, 30, 15500], [72, 36, 18500]] },
   { slug: 'triple-grand', name: 'Three Panels · Grand', shape: 'triple', measure: 'overall', sizes: [[48, 27, 14500], [60, 33, 16500], [72, 40, 19500]] },
   { slug: 'triple-tall', name: 'Three Panels · Tall', shape: 'triple', measure: 'overall', sizes: [[45, 30, 14500], [54, 36, 17500], [60, 40, 18500]] },
   { slug: 'triple-slim', name: 'Three Panels · Slim Vertical', shape: 'triple', measure: 'panel', sizes: [[10, 30, 11500], [12, 36, 12500], [16, 48, 17500]] },
   { slug: 'triple-square', name: 'Three Panels · Square', shape: 'triple', measure: 'panel', sizes: [[15, 15, 11500], [18, 18, 12500], [22, 22, 14500]] },
   { slug: 'four-grid', name: 'Four Panels · Grid', shape: 'grid4', measure: 'panel', sizes: [[12, 12, 11500], [15, 15, 13500], [18, 18, 15500], [22, 22, 17500]] },
-  { slug: 'five-staggered', name: 'Five Panels · Staggered', shape: 'five', measure: 'overall', sizes: [[50, 25, 14500], [60, 30, 16500], [70, 35, 19500]] },
+  { slug: 'five-staggered', name: 'Five Panels · Staggered', shape: 'five', measure: 'overall', sizes: [[50, 25, 14500], [60, 30, 16500], [70, 35, 19500], [80, 40, null]] },
+  // Added December 2026 for pieces whose panels hang one above the other / as a set of squares
+  { slug: 'triple-stacked', name: 'Three Panels · Stacked', shape: 'stack3', measure: 'overall', sizes: [[24, 48, 13500], [30, 60, 15500], [36, 72, 18500]] },
+  { slug: 'four-column', name: 'Four Panels · Column', shape: 'column4', measure: 'panel', sizes: [[12, 12, 11500], [15, 15, 13500], [18, 18, 15500], [22, 22, 17500]] },
+  { slug: 'nine-squares', name: 'Nine Panels · Squares', shape: 'grid9', measure: 'panel', sizes: [[12, 12, null], [15, 15, null]] },
 ]
+
+// The sizes printed on each artwork's poster (images/<code>.png). Customers only see these.
+// [layout slug, 'WxH ...'] with width x height in inches, as stored in the layout above.
+const P = {
+  wide: ['single-wide', '48x24 60x30 72x36 98x48'],
+  portrait: ['single-portrait', '20x30 24x36 32x48 40x60'],
+  portraitAlt: ['single-portrait', '20x30 24x36 29x44 36x54'],
+  landscape: ['single-landscape', '30x20 36x24 48x32 60x40'],
+  panoramic: ['single-panoramic', '68x20'],
+  double: ['double', '36x30 44x36 60x50'],
+  classic: ['triple-classic', '48x24 60x30 72x36'],
+  classic4: ['triple-classic', '36x18 48x24 60x30 72x36'],
+  grand: ['triple-grand', '48x27 60x33 72x40'],
+  tall: ['triple-tall', '45x30 54x36 60x40'],
+  slim: ['triple-slim', '10x30 12x36 16x48'],
+  square3: ['triple-square', '15x15 18x18 22x22'],
+  stacked: ['triple-stacked', '24x48 30x60 36x72'],
+  grid4: ['four-grid', '12x12 15x15 18x18 22x22'],
+  column4: ['four-column', '12x12 15x15 18x18 22x22'],
+  five: ['five-staggered', '50x25 60x30 70x35 80x40'],
+  squares9: ['nine-squares', '12x12 15x15'],
+}
+export const posterSizes = {
+  '020': [P.grand], '021': [P.grand], '022': [P.wide], '023': [P.wide], '024': [P.classic], '025': [P.classic, P.wide],
+  '026': [P.wide], '027': [P.five], '028': [P.five], '029': [P.five], '030': [P.wide], '031': [P.wide], '032': [P.wide],
+  '033': [P.classic, P.wide], '034': [P.classic, P.wide], '035': [P.landscape], '036': [P.classic], '037': [P.classic],
+  '038': [P.wide], '039': [P.classic], '040': [P.tall], '041': [P.portrait], '042': [P.portrait], '043': [P.portrait],
+  '044': [P.portrait], '045': [P.portrait], '046': [P.square3], '047': [P.grand], '048': [P.grand], '049': [P.landscape],
+  '050': [P.portrait], '051': [P.double], '052': [P.classic], '053': [P.stacked], '054': [P.classic], '055': [P.classic],
+  '056': [P.classic], '057': [P.portrait], '058': [P.portrait], '059': [P.portrait], '060': [P.portrait], '061': [P.portrait],
+  '062': [P.grid4], '063': [P.grid4], '064': [P.column4], '065': [P.portrait], '066': [P.portrait], '067': [P.portrait],
+  '068': [P.classic], '069': [P.tall], '070': [P.slim], '071': [P.squares9], '072': [P.portrait], '073': [P.portrait],
+  '074': [P.portrait], '075': [P.portrait], '076': [P.classic4], '077': [P.portrait], '078': [P.portrait], '079': [P.portrait],
+  '080': [P.wide], '081': [P.landscape], '082': [P.wide], '083': [P.wide], '084': [P.panoramic], '085': [P.portrait],
+  '086': [P.classic4, P.portraitAlt], '087': [P.classic4, P.portraitAlt],
+}
+
+// Recommended layouts corrected to match the posters: code -> layout the first release used
+export const layoutFixes = { '048': 'triple-tall', '053': 'single-portrait', '064': 'four-grid', '068': 'triple-grand', '071': 'triple-slim', '080': 'single-panoramic' }
 
 const img = (code, room = false) =>
   room ? [`/art/${code}-room.webp`, `/art/${code}-poster.webp`] : [`/art/${code}-art.webp`, `/art/${code}-room.webp`, `/art/${code}-poster.webp`]
@@ -111,9 +154,9 @@ const img = (code, room = false) =>
 export const artworks = [
   // Floral
   ['051', 'Midnight Bloom Duo', 'floral', 'double', 'Ivory and sapphire blossoms with gilded leaves, split across two tall panels. Elegant above a console or bed.'],
-  ['053', 'Ivory Blossom Cascade', 'floral', 'single-portrait', 'A waterfall of pearl-white blossoms on golden branches. Soft, bright and endlessly calming.'],
+  ['053', 'Ivory Blossom Cascade', 'floral', 'triple-stacked', 'A waterfall of pearl-white blossoms on golden branches, in three panels hung one above the other. Soft, bright and endlessly calming.'],
   ['049', 'Golden Garden in Blue', 'floral', 'single-landscape', 'Oversized ivory and denim-blue flowers on a weathered gold ground. A statement piece for the sofa wall.', { badge: 'Bestseller' }],
-  ['048', 'Sapphire & Gold Florals', 'floral', 'triple-tall', 'Three panels of layered blue, cream and gold blooms with a rich textured finish.'],
+  ['048', 'Sapphire & Gold Florals', 'floral', 'triple-grand', 'Three panels of layered blue, cream and gold blooms with a rich textured finish.'],
   ['069', 'Pastel Peony Trio', 'floral', 'triple-tall', 'Blush, sky and buttercream peonies in three tall panels. Light, airy and perfect for bedrooms.'],
   ['072', 'Blush Lotus Relief', 'floral', 'single-portrait', 'Pink lotus blooms and jade lily pads rising from a carved ivory relief background.'],
   ['075', 'Moonlit Lotus Pond', 'floral', 'single-portrait', 'Pearl lotus flowers glowing over a deep teal pond. Quiet, luxurious and serene.'],
@@ -127,21 +170,21 @@ export const artworks = [
   ['059', 'Ocean Waltz', '3d-textured-relief', 'single-portrait', 'A dancer swept into a curling cobalt wave, heavy palette-knife texture you can almost feel.'],
   ['060', 'Saffron Dancer', '3d-textured-relief', 'single-portrait', 'Movement in saffron, white and charcoal: a dancer mid-spin in sculpted, crackled texture.', { featured: 1 }],
   ['081', 'Sun & Moon Mandala', '3d-textured-relief', 'single-landscape', 'Sun and crescent moon in an ornate gilded medallion on blush marble. A timeless centrepiece.', { featured: 1, badge: 'New' }],
-  ['080', 'The Royal Lion', '3d-textured-relief', 'single-panoramic', 'A majestic golden lion before carved trees of life, the Sunview signature piece for grand walls.', { featured: 1, room: true, badge: 'Signature' }],
+  ['080', 'The Royal Lion', '3d-textured-relief', 'single-wide', 'A majestic golden lion before carved trees of life, the Sunview signature piece for grand walls.', { featured: 1, room: true, badge: 'Signature' }],
   // Spiritual
   ['065', 'Radha Krishna · Eternal Melody', 'spiritual-religious', 'single-portrait', 'Radha and Krishna in a tender embrace, rich with jewel tones and gold detailing.', { featured: 1 }],
-  ['068', 'Divine Dance Triptych', 'spiritual-religious', 'triple-grand', 'Radha Krishna flanked by two classical dancers, a celebration of devotion and rhythm in three panels.'],
+  ['068', 'Divine Dance Triptych', 'spiritual-religious', 'triple-classic', 'Radha Krishna flanked by two classical dancers, a celebration of devotion and rhythm in three panels.'],
   ['074', 'Golden Buddha Serenity', 'spiritual-religious', 'single-portrait', 'A peaceful Buddha portrait in washes of gold and amber. Brings stillness to any room.', { featured: 1, badge: 'Bestseller' }],
   // Cultural
   ['062', 'Kandyan Lotus Mandalas', 'cultural-traditional', 'four-grid', 'Four traditional Sri Lankan lotus motifs in gold and ivory on royal red.', { featured: 1 }],
   ['063', 'Kandyan Mandalas · Cascade', 'cultural-traditional', 'four-grid', 'The Kandyan lotus set hung in a playful staggered cascade.', { room: true }],
-  ['064', 'Kandyan Mandala Column', 'cultural-traditional', 'four-grid', 'Four lotus motifs stacked in a slim column. Ideal for narrow walls and stairways.'],
+  ['064', 'Kandyan Mandala Column', 'cultural-traditional', 'four-column', 'Four lotus motifs stacked in a slim column. Ideal for narrow walls and stairways.'],
   ['066', 'Bharatanatyam Grace', 'cultural-traditional', 'single-portrait', 'A classical dancer in vivid silk, raised in relief against textured terracotta.'],
   ['067', 'Dancer in Terracotta', 'cultural-traditional', 'single-portrait', 'A graceful mid-pose dancer in red and gold, with a warm hand-plastered look.'],
   // Modern decorative
   ['054', 'Arches & Greenery', 'modern-decorative', 'triple-classic', 'Soft arches, potted palms and gold accents, a calm modern set for living rooms.', { featured: 1 }],
   ['070', 'Glass Vase Tulips', 'modern-decorative', 'triple-slim', 'Tulips in glowing glass vases on black, three slim panels that shine on staircase walls.', { room: true }],
-  ['071', 'Luminous Tulips', 'modern-decorative', 'triple-slim', 'Orange, white and pink tulips with sparkling vases, made for tall, narrow spaces.', { room: true }],
+  ['071', 'Luminous Tulips', 'modern-decorative', 'nine-squares', 'Orange, white and pink tulips with sparkling vases on nine square panels, hung in three columns for tall, narrow spaces.', { room: true }],
   // Abstract
   ['050', 'Bird of Paradise Sun', 'abstract', 'single-portrait', 'Geometric bands, a gold sun and bird-of-paradise leaves in bold tropical colour.'],
   ['057', 'Dancer of the Setting Sun', 'abstract', 'single-portrait', 'A silhouette dancing in a swirl of sunset hues and cherry blossom.'],

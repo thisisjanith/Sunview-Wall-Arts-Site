@@ -50,6 +50,26 @@ export function arrange(shape: Shape, measure: Measure, w: number, h: number, ga
         H,
       }
     }
+    case 'stack3':
+    case 'column4': {
+      // Panels stacked one above the other
+      const n = shape === 'stack3' ? 3 : 4
+      const ph = measure === 'panel' ? h : (h - (n - 1) * gap) / n
+      return {
+        panels: Array.from({ length: n }, (_, i) => ({ x: 0, y: i * (ph + gap), w, h: ph })),
+        W: w,
+        H: n * ph + (n - 1) * gap,
+      }
+    }
+    case 'grid9': {
+      const pw = measure === 'panel' ? w : (w - 2 * gap) / 3
+      const ph = measure === 'panel' ? h : (h - 2 * gap) / 3
+      return {
+        panels: Array.from({ length: 9 }, (_, i) => ({ x: (i % 3) * (pw + gap), y: Math.floor(i / 3) * (ph + gap), w: pw, h: ph })),
+        W: pw * 3 + gap * 2,
+        H: ph * 3 + gap * 2,
+      }
+    }
     default:
       return { panels: [{ x: 0, y: 0, w, h }], W: w, H: h }
   }
@@ -61,4 +81,7 @@ export const SHAPE_LABEL: Record<Shape, string> = {
   triple: 'Three panels',
   grid4: 'Four panels (2 × 2)',
   five: 'Five panels (staggered)',
+  stack3: 'Three panels (stacked)',
+  column4: 'Four panels (column)',
+  grid9: 'Nine panels (3 × 3)',
 }

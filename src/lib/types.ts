@@ -1,4 +1,4 @@
-export type Shape = 'single' | 'double' | 'triple' | 'grid4' | 'five'
+export type Shape = 'single' | 'double' | 'triple' | 'grid4' | 'five' | 'stack3' | 'column4' | 'grid9'
 export type Measure = 'overall' | 'panel'
 
 export interface Size {
@@ -16,6 +16,12 @@ export interface Layout {
   sizes: Size[]
   active: boolean
   sort: number
+}
+
+/** A layout an artwork is offered in, and which of that layout's sizes ([w, h] in inches). */
+export interface ArtOption {
+  layout: number
+  sizes: [number, number][]
 }
 
 export interface Collection {
@@ -41,6 +47,8 @@ export interface Artwork {
   description: string
   images: string[]
   layout_id: number | null
+  /** Layouts and sizes offered for this piece. Empty = every layout and size. */
+  options: ArtOption[]
   featured: boolean
   badge: string
   published: boolean

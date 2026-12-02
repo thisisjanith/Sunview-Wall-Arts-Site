@@ -67,8 +67,16 @@ type Row = Record<string, any>
 type Size = { w: number; h: number; price: number | null }
 export const mapCollection = (r: Row | null) => (r ? ({ ...r, styles: parse<string[]>(r.styles, []) } as Row & { styles: string[] }) : null)
 export const mapLayout = (r: Row | null) => (r ? ({ ...r, active: Boolean(r.active), sizes: parse<Size[]>(r.sizes, []) } as Row & { active: boolean; sizes: Size[] }) : null)
+export type ArtOption = { layout: number; sizes: [number, number][] }
 export const mapArtwork = (r: Row | null) =>
-  r ? ({ ...r, images: parse<string[]>(r.images, []), featured: Boolean(r.featured), published: Boolean(r.published) } as Row & { images: string[]; featured: boolean; published: boolean }) : null
+  r
+    ? ({ ...r, images: parse<string[]>(r.images, []), options: parse<ArtOption[]>(r.options, []), featured: Boolean(r.featured), published: Boolean(r.published) } as Row & {
+        images: string[]
+        options: ArtOption[]
+        featured: boolean
+        published: boolean
+      })
+    : null
 export const mapRequest = (r: Row | null) => (r ? ({ ...r, items: parse<unknown[]>(r.items, []), details: parse<Record<string, string>>(r.details, {}) } as Row) : null)
 
 export const SETTING_KEYS = [
@@ -88,7 +96,7 @@ export async function getSettings(db: D1Database): Promise<Record<string, string
 export function sizeLabel(layout: { shape: string; measure: string }, size: { w: number; h: number }) {
   const base = `${size.w} × ${size.h} in`
   if (layout.measure !== 'panel') return base
-  const count = ({ double: 2, triple: 3, grid4: 4, five: 5 } as Record<string, number>)[layout.shape] ?? 1
+  const count = ({ double: 2, triple: 3, grid4: 4, five: 5, stack3: 3, column4: 4, grid9: 9 } as Record<string, number>)[layout.shape] ?? 1
   return count > 1 ? `${count} × ${base}` : base
 }
 

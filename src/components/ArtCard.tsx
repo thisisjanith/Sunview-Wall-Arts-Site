@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
-import { money, fromPrice, sm } from '../lib/format'
+import { money, sm } from '../lib/format'
+import { artFromPrice, defaultOffer, offersFor } from '../lib/offers'
 import { useSite } from '../lib/site'
 import type { Artwork } from '../lib/types'
 
@@ -7,9 +8,9 @@ import type { Artwork } from '../lib/types'
 export const isRoomShot = (url = '') => /-room(-sm)?\.webp$/.test(url)
 
 export default function ArtCard({ art, priority = false }: { art: Artwork; priority?: boolean }) {
-  const { layoutById } = useSite()
-  const layout = layoutById(art.layout_id)
-  const price = fromPrice(layout)
+  const { layouts } = useSite()
+  const layout = defaultOffer(art, offersFor(art, layouts))?.layout
+  const price = artFromPrice(art, layouts)
   const [main, alt] = art.images
   const roomMain = isRoomShot(main)
   const hoverImg = roomMain ? art.images.find((u, i) => i > 0 && !u.includes('-poster')) : alt

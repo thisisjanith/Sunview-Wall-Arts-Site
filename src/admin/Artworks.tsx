@@ -3,7 +3,8 @@ import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { Eye, EyeOff, Pencil, Plus, Search, Star, Trash2 } from 'lucide-react'
 import { api } from '../lib/api'
-import { fromPrice, sm } from '../lib/format'
+import { sm } from '../lib/format'
+import { artFromPrice } from '../lib/offers'
 import { useTitle } from '../hooks/useTitle'
 import { Card, ErrorBox, Loading, PageTitle, useApi } from './ui'
 import { useMoney, useT } from './i18n'
@@ -109,10 +110,10 @@ export default function Artworks() {
                       {!a.published && <span className="rounded-full bg-ink/10 px-2 py-0.5 text-[0.6rem] uppercase tracking-wider text-taupe">{t('Hidden')}</span>}
                       {a.featured && <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[0.6rem] uppercase tracking-wider text-gold-deep">{t('Featured')}</span>}
                       {a.badge && <span className="rounded-full bg-ruby/10 px-2 py-0.5 text-[0.6rem] uppercase tracking-wider text-ruby">{t(a.badge)}</span>}
-                      <span className="text-xs text-taupe sm:hidden">{money(fromPrice(layout))}</span>
+                      <span className="text-xs text-taupe sm:hidden">{money(artFromPrice(a, lays.data ?? []))}</span>
                     </div>
                   </div>
-                  <span className="hidden w-32 text-right text-sm text-taupe sm:block">{t('from {price}', { price: money(fromPrice(layout)) })}</span>
+                  <span className="hidden w-32 text-right text-sm text-taupe sm:block">{t('from {price}', { price: money(artFromPrice(a, lays.data ?? [])) })}</span>
                   <div className="flex shrink-0 gap-0.5">
                     <Action label={a.featured ? t('Remove from featured') : t('Feature on home page')} onClick={() => patch(a, { featured: !a.featured })} active={a.featured}>
                       <Star className="size-4" fill={a.featured ? 'currentColor' : 'none'} />

@@ -60,7 +60,9 @@ publicApi.post('/orders', submitLimit, async (c) => {
     const art = mapArtwork(artRow)
     const layout = mapLayout(layRow)
     const size = layout?.sizes?.[Number(it.sizeIndex)]
-    if (!art || !layout || !size) return c.json({ error: 'An item in your cart is no longer available. Please remove it and try again.' }, 400)
+    // When the piece has a size list, only those layouts and sizes can be ordered
+    const offered = !art?.options.length || art.options.some((o) => o.layout === layout?.id && o.sizes.some(([w, h]) => w === size?.w && h === size?.h))
+    if (!art || !layout || !size || !offered) return c.json({ error: 'An item in your cart is no longer available. Please remove it and try again.' }, 400)
     const qty = Math.min(20, Math.max(1, Math.floor(Number(it.qty) || 1)))
     if (size.price == null) onRequest = true
     else total += size.price * qty
