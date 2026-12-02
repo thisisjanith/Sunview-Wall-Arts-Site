@@ -150,6 +150,49 @@ export const artworks = [
   ['055', 'Golden Tropics', 'nature-landscape', 'triple-classic', 'Tropical leaves and gilded suns on cream, three panels of easy greenery.'],
   ['056', 'Monstera & Moon', 'nature-landscape', 'triple-classic', 'Monstera, elephant ear and potted palms with golden moons, botanical calm for any room.'],
   ['061', 'Voyage of the Blue Sails', 'nature-landscape', 'single-portrait', 'A tall ship in cobalt sail riding textured waves under golden skies.'],
+
+  // ---- Added December 2026 (also inserted into existing databases by migrations/0003) ----
+  // Floral
+  ['025', 'Cherry Blossom Branches', 'floral', 'triple-classic', 'Blush cherry blossoms drifting from a golden trunk across three bright panels. Fresh, soft and full of spring.', { added: 1, badge: 'New' }],
+  ['036', 'Magnolia Trio', 'floral', 'triple-classic', 'Creamy magnolias on smoky grey, sculpted petals with deep green leaves. Quietly elegant for living and dining rooms.', { added: 1 }],
+  ['037', 'White Bloom Triptych', 'floral', 'triple-classic', 'Oversized ivory flowers with bronze leaves over a dripping silver-and-rust ground.', { added: 1 }],
+  ['041', 'Golden Calla Lilies', 'floral', 'single-portrait', 'Pearl calla lilies on curling gold stems, raised from a textured cream background.', { added: 1 }],
+  ['047', 'Pastel Butterfly Blooms', 'floral', 'triple-grand', 'A blue butterfly, golden blossoms and a rainbow peony, three cheerful 3D-look panels for bedrooms and lounges.', { added: 1 }],
+  ['035', 'Golden Lotus Pond', 'floral', 'single-landscape', 'Glowing champagne lotus flowers over teal water flecked with gold. Calm, rich and luxurious.', { added: 1, room: true }],
+  // 3D textured
+  ['024', 'Blossom Muse Triptych', '3d-textured-relief', 'triple-classic', 'Serene sculpted faces wrapped in ivory and saffron blossoms, a soft 3D relief look across three panels.', { added: 1, featured: 1, badge: 'New' }],
+  ['031', 'Lotus Garden Relief', '3d-textured-relief', 'single-wide', 'Rows of carved lotus flowers and leaves in warm peach and ivory, like a hand-plastered wall.', { added: 1 }],
+  ['022', 'Twin Ivory Elephants', '3d-textured-relief', 'single-wide', 'Two ivory elephants with gilded tusks, carved against a lace-like floral relief. A grand piece for long walls.', { added: 1, room: true }],
+  ['023', 'The Ivory Lion', '3d-textured-relief', 'single-wide', 'A proud white lion with a flowing gold-tipped mane before stone walls and trees of life.', { added: 1, room: true }],
+  ['026', 'Lion Guardian Mural', '3d-textured-relief', 'single-wide', 'The ivory lion as a lobby-scale mural, made for hotels, offices and grand entrances.', { added: 1, room: true }],
+  // Spiritual
+  ['042', 'Lotus Buddha', 'spiritual-religious', 'single-portrait', 'A pearl-white Buddha holding a pink lotus within a golden halo of blossoms.', { added: 1, featured: 1, badge: 'New' }],
+  ['043', 'Buddha Beneath the Bodhi Tree', 'spiritual-religious', 'single-portrait', 'The Buddha in saffron robes, meditating under the Bodhi tree in a garden of flowers.', { added: 1 }],
+  ['044', 'Cosmic Buddha', 'spiritual-religious', 'single-portrait', 'A peaceful Buddha among deep-blue galaxies, holding a glowing light. Perfect for meditation spaces.', { added: 1 }],
+  ['045', 'Buddha in the Clouds', 'spiritual-religious', 'single-portrait', 'A serene Buddha rising from golden clouds under a starry sky.', { added: 1 }],
+  // Cultural
+  ['030', 'Golden Lanka Heritage', 'cultural-traditional', 'single-wide', 'Sun and moon in a golden embrace, with a stupa, Sigiriya and elephants: Sri Lankan heritage in carved gold.', { added: 1, featured: 1 }],
+  ['032', 'Esala Perahera Procession', 'cultural-traditional', 'single-wide', 'Kandyan dancers, drummers and decorated tuskers before the Temple of the Tooth, in vivid relief.', { added: 1, room: true }],
+  ['082', 'Perahera in Green & Gold', 'cultural-traditional', 'single-wide', 'A Perahera procession framed with lotus flowers and golden scrollwork on emerald green.', { added: 1, room: true }],
+  ['084', 'Kandyan Perahera Panorama', 'cultural-traditional', 'single-panoramic', 'A long panoramic Perahera in royal red and gold, ideal above sofas and in hallways.', { added: 1, room: true }],
+  // Modern decorative
+  ['020', 'Mustard & Teal Vases', 'modern-decorative', 'triple-grand', 'Sculptural vases in mustard, olive and teal with dried flowers. A bold, modern still-life set.', { added: 1 }],
+  ['021', 'Ivory Vases & Greenery', 'modern-decorative', 'triple-grand', 'White and emerald vases with monstera, orchids and tulips. Fresh and calm for modern homes.', { added: 1 }],
+  ['033', 'Black & Gold Leaves', 'modern-decorative', 'single-wide', 'Black, white and gold leaves fanned across a soft cream panel. Modern luxury in one statement piece.', { added: 1 }],
+  ['034', 'Black & Gold Leaves Trio', 'modern-decorative', 'triple-classic', 'The black, white and gold leaf design split across three panels.', { added: 1 }],
+  ['039', 'Golden Tulip Trio', 'modern-decorative', 'triple-classic', 'Metallic gold tulips and sweeping leaves on textured charcoal, three panels of drama.', { added: 1 }],
+  ['038', 'Golden Tulips on Black', 'modern-decorative', 'single-wide', 'Gold tulips in deep relief on charcoal, one long panel for grand sofa walls.', { added: 1, room: true }],
+  ['046', 'Vase Trio Staircase', 'modern-decorative', 'triple-square', 'Three square vase still-lifes hung as a rising set, made for staircase walls.', { added: 1, room: true }],
+  ['086', 'Summer Cocktails', 'modern-decorative', 'triple-classic', 'Splashing cocktails with cherries, lemon and mint. A lively set for dining rooms, bars and cafés.', { added: 1 }],
+  ['087', 'Fruit Splash Trio', 'modern-decorative', 'triple-classic', 'Fresh fruit bursting from crystal bowls on deep green. Bright, juicy colour for kitchens and dining spaces.', { added: 1 }],
+  // Abstract
+  ['040', 'Faces of Colour', 'abstract', 'triple-tall', 'Mosaic faces in jewel tones and gold, three tall panels full of pattern and expression.', { added: 1 }],
+  ['029', 'Celestial Sun & Moon', 'abstract', 'five-staggered', 'A golden sun and crescent moon swirling through a starry indigo sky, across five staggered panels.', { added: 1 }],
+  // Nature
+  ['027', 'Seven White Horses', 'nature-landscape', 'five-staggered', 'Seven white horses galloping through the surf at sunrise, a symbol of energy and success across five panels.', { added: 1, featured: 1, badge: 'New' }],
+  ['028', 'Rainforest Elephant Family', 'nature-landscape', 'five-staggered', 'A mother, father and calf walking through sunlit rainforest, spread over five staggered panels.', { added: 1 }],
+  ['085', 'Elephant Family Portrait', 'nature-landscape', 'single-portrait', 'An elephant family on a forest path in golden morning light.', { added: 1 }],
+  ['083', 'Elephants of the Wild', 'nature-landscape', 'single-wide', 'An elephant herd emerging from deep green jungle, a wide piece for long walls.', { added: 1, room: true }],
 ].map(([code, title, collection, layout, description, extra = {}], i) => ({
   code: `SV-${code}`,
   title,
@@ -160,4 +203,5 @@ export const artworks = [
   featured: extra.featured ?? 0,
   badge: extra.badge ?? '',
   sort: i,
+  added: extra.added ?? 0,
 }))
