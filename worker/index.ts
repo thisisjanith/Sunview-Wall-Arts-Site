@@ -109,9 +109,9 @@ async function headFor(c: Ctx) {
 // ---------- Pages: the React app with per-page tags ----------
 app.get('*', async (c) => {
   const url = new URL(c.req.url)
-  // Only page loads get the HTML treatment; files and scripts come straight from the static assets
-  const wantsPage = (c.req.header('accept') ?? '').includes('text/html')
-  if (!wantsPage || /\.[a-z0-9]+$/i.test(url.pathname)) return c.env.ASSETS.fetch(c.req.raw)
+  // Files and scripts (paths with an extension) come straight from the static assets. Everything else is a page.
+  // Don't rely on the Accept header: link-preview fetchers (WhatsApp, Facebook) send "*/*" or nothing at all.
+  if (/\.[a-z0-9]+$/i.test(url.pathname)) return c.env.ASSETS.fetch(c.req.raw)
   const page = await c.env.ASSETS.fetch(new Request(new URL('/', url), c.req.raw))
   const html = await page.text()
   let head = ''
