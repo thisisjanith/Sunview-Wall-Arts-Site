@@ -2,7 +2,7 @@
 
 Website, shop and admin panel for **Sunview Wall Arts Gallery**: *Art that transforms spaces.*
 
-- **Public site:** gallery, 7 collections, artwork pages with a panel-layout & size configurator, true-scale room preview, sizes & prices with a size finder, custom art requests, cart and **ordering via WhatsApp** (no online payments).
+- **Public site:** gallery, 7 collections, artwork pages with a panel-layout & size configurator, true-scale room preview, sizes & prices with a size finder, custom art requests, cart and **ordering via WhatsApp**.
 - **Admin panel** at `/admin` (English / සිංහල): artworks with image upload, collections, sizes & prices, orders & enquiries inbox, contact details and site text, password change, backup download.
 
 **Stack:** React 19 · Vite · TypeScript · Tailwind CSS v4 · Motion · Lenis, running on **Cloudflare Workers** with **D1** (database) and **Workers KV** (uploaded images), using Hono for the API. Everything fits in Cloudflare's free plan.

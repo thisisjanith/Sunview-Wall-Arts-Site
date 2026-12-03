@@ -17,7 +17,7 @@ export const settings = {
   tiktok: '',
   announcement: 'Island-wide delivery  ·  Ready to hang  ·  Custom sizes on request',
   deliveryNote: 'Island-wide delivery in 3–7 working days. Every piece arrives ready to hang, hooks included.',
-  paymentNote: 'No online payment needed. Send your order to us on WhatsApp and we will confirm the details, delivery and payment with you personally.',
+  paymentNote: 'Send your order to us on WhatsApp and we will confirm the details, delivery and payment with you personally.',
 }
 
 export const collections = [

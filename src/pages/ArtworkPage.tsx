@@ -327,7 +327,7 @@ export default function ArtworkPage() {
                 <ShoppingBag className="size-4" /> Add to cart
               </button>
             )}
-            <p className="mt-3 text-center text-xs leading-relaxed text-stone">Ordering several pieces? Add them to your cart and send them together. No online payment: we confirm everything with you on WhatsApp.</p>
+            <p className="mt-3 text-center text-xs leading-relaxed text-stone">Ordering several pieces? Add them to your cart and send them together. We confirm everything with you on WhatsApp.</p>
 
             <ul className="mt-8 space-y-4 rounded-2xl bg-linen p-6 text-sm">
               <li className="flex gap-3">

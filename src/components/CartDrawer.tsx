@@ -103,7 +103,7 @@ export default function CartDrawer() {
                     <span className="text-sm uppercase tracking-[0.18em] text-taupe">Subtotal</span>
                     <span className="font-display text-3xl">{money(cart.total)}</span>
                   </div>
-                  <p className="mt-1 text-xs text-stone">{cart.hasOnRequest ? 'Some sizes are priced on request. ' : ''}No online payment. Your order is sent to us on WhatsApp.</p>
+                  <p className="mt-1 text-xs text-stone">{cart.hasOnRequest ? 'Some sizes are priced on request. ' : ''}Your order is sent to us on WhatsApp.</p>
                   <button
                     onClick={() => {
                       cart.setOpen(false)

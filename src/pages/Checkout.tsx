@@ -161,7 +161,7 @@ export default function Checkout() {
       <h1 className="text-[2.6rem] leading-[1.02] sm:text-6xl">
         Order via <span className="script text-gold">WhatsApp</span>
       </h1>
-      <p className="mt-3 max-w-xl text-taupe">No online payment. Your order is sent to us as a WhatsApp message and we confirm everything with you personally before we print.</p>
+      <p className="mt-3 max-w-xl text-taupe">Your order is sent to us as a WhatsApp message and we confirm everything with you personally before we print.</p>
 
       <ol className="mt-6 grid gap-2 sm:mt-8 sm:grid-cols-3 sm:gap-3">
         {steps.map((s, i) => (
