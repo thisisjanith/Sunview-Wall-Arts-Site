@@ -4,6 +4,8 @@ import { motion, useScroll, useTransform } from 'motion/react'
 import { ArrowRight, ArrowUpRight, Brush, Frame, Lightbulb, Palette, Printer, ShieldCheck, Sofa, Sparkles, Truck, Users } from 'lucide-react'
 import { useSite } from '../lib/site'
 import { fromPrice, money, sm } from '../lib/format'
+import { arrange } from '../lib/layouts'
+import { defaultOffer, offersFor, startIndex } from '../lib/offers'
 import { useTitle } from '../hooks/useTitle'
 import ArtCard, { isRoomShot } from '../components/ArtCard'
 import Reveal from '../components/Reveal'
@@ -193,28 +195,55 @@ function Featured() {
 
 function Visualiser() {
   const { artworks, layouts } = useSite()
-  const candidates = useMemo(() => artworks.filter((a) => a.images[0] && !isRoomShot(a.images[0])).slice(0, 6), [artworks])
+  // Each piece with the layouts and sizes it is really sold in. A piece with no size list falls back
+  // to its recommended layout only, so the preview never shows a split the artwork isn't made in.
+  const pieces = useMemo(() => {
+    const all = artworks
+      .filter((a) => a.images[0] && !isRoomShot(a.images[0]))
+      .map((a) => {
+        let offers = a.options.length ? offersFor(a, layouts) : []
+        if (!offers.length) {
+          const rec = layouts.find((l) => l.id === a.layout_id)
+          offers = rec && rec.sizes.length ? offersFor({ options: [] }, [rec]) : []
+        }
+        return { art: a, offers }
+      })
+      .filter((p) => p.offers.length)
+    // Six pieces covering as many panel counts as possible, so the layout step has something to show
+    const panelCount = (p: (typeof all)[number]) => arrange(defaultOffer(p.art, p.offers).layout.shape, 'overall', 1, 1).panels.length
+    const picked: typeof all = []
+    for (const n of [1, 2, 3, 4, 5]) {
+      const p = all.find((x) => panelCount(x) === n)
+      if (p) picked.push(p)
+    }
+    for (const p of all) if (picked.length < 6 && !picked.includes(p)) picked.push(p)
+    return picked.slice(0, 6).sort((a, b) => all.indexOf(a) - all.indexOf(b))
+  }, [artworks, layouts])
   const [artIdx, setArtIdx] = useState(0)
-  const [layoutIdx, setLayoutIdx] = useState(() => 0)
+  const [layoutId, setLayoutId] = useState<number | null>(null)
   const [wall, setWall] = useState<string>(WALLS[0].color)
-  const art = candidates[artIdx] ?? candidates[0]
-  const shown = useMemo(() => {
-    const pick = ['single-landscape', 'double', 'triple-classic', 'four-grid', 'five-staggered']
-    const l = pick.map((s) => layouts.find((x) => x.slug === s)).filter((x): x is NonNullable<typeof x> => Boolean(x))
-    return l.length >= 3 ? l : layouts.slice(0, 5)
-  }, [layouts])
-  const layout = shown[layoutIdx] ?? shown[0]
-  if (!art || !layout) return null
-  const size = layout.sizes[Math.min(1, layout.sizes.length - 1)]
+  const piece = pieces[artIdx] ?? pieces[0]
+  if (!piece) return null
+  const { art, offers } = piece
+  const offer = offers.find((o) => o.layout.id === layoutId) ?? defaultOffer(art, offers)
+  const layout = offer.layout
+  const size = offer.sizes[startIndex(offer.sizes)]
+  // Short names ("Three Panels"), unless the piece comes in two layouts with the same panel count
+  const short = (name: string) => name.split(' · ')[0]
+  const label = (name: string) => (offers.filter((o) => short(o.layout.name) === short(name)).length > 1 ? name : short(name))
+  const pickArt = (i: number) => {
+    setArtIdx(i)
+    setLayoutId(null)
+  }
 
   const controls = (
     <>
       <p className="label !text-ivory/50">1. Choose an artwork</p>
       <div className="-mx-1 mt-2 flex gap-2 overflow-x-auto px-1 pb-1 pt-1 no-scrollbar">
-        {candidates.map((a, i) => (
+        {pieces.map(({ art: a }, i) => (
           <button
             key={a.id}
-            onClick={() => setArtIdx(i)}
+            onClick={() => pickArt(i)}
             className={`size-12 shrink-0 overflow-hidden rounded-lg ring-2 ring-offset-2 ring-offset-espresso transition-all sm:size-14 ${i === artIdx ? 'ring-gold' : 'opacity-60 ring-transparent hover:opacity-100'}`}
             aria-label={a.title}
             aria-pressed={i === artIdx}
@@ -225,15 +254,15 @@ function Visualiser() {
       </div>
       <p className="label mt-5 !text-ivory/50 sm:mt-6">2. Choose a layout</p>
       <div className="mt-2 flex flex-wrap gap-2">
-        {shown.map((l, i) => (
+        {offers.map(({ layout: l }) => (
           <button
             key={l.id}
-            onClick={() => setLayoutIdx(i)}
-            aria-pressed={i === layoutIdx}
-            className={`flex items-center gap-2 rounded-full border px-3.5 py-2.5 text-xs transition-all ${i === layoutIdx ? 'border-gold bg-gold text-white' : 'border-white/20 text-ivory/75 hover:border-white/50'}`}
+            onClick={() => setLayoutId(l.id)}
+            aria-pressed={l.id === layout.id}
+            className={`flex items-center gap-2 rounded-full border px-3.5 py-2.5 text-xs transition-all ${l.id === layout.id ? 'border-gold bg-gold text-white' : 'border-white/20 text-ivory/75 hover:border-white/50'}`}
           >
             <LayoutIcon layout={l} className="h-4 w-6" />
-            {l.name.split(' · ')[0]}
+            {label(l.name)}
           </button>
         ))}
       </div>

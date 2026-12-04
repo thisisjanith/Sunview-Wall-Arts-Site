@@ -10,11 +10,27 @@ interface Props {
 }
 
 /**
- * Renders the artwork cut across the chosen panels, exactly as it would be printed.
+ * Renders the artwork in the chosen layout at its real proportions.
  * Fills the width of its parent; height follows the real proportions.
+ *
+ * Multi-panel artwork images are uploaded already split into panels (gaps included),
+ * so they are shown exactly as uploaded, never cut again. Only single canvases are drawn as a panel.
  */
 export default function PanelArt({ image, layout, size, className = '', shadow = true }: Props) {
   const { panels, W, H } = arrange(layout.shape, layout.measure, size.w, size.h)
+  if (panels.length > 1) {
+    return (
+      <div className={`relative w-full ${className}`} style={{ aspectRatio: `${W} / ${H}` }}>
+        {/* object-contain keeps the whole set visible; drop-shadow follows the image's own outline */}
+        <img
+          src={image}
+          alt=""
+          draggable={false}
+          className={`absolute inset-0 size-full object-contain ${shadow ? 'drop-shadow-[0_10px_14px_rgb(40_28_12/0.35)]' : ''}`}
+        />
+      </div>
+    )
+  }
   return (
     <div className={`relative w-full ${className}`} style={{ aspectRatio: `${W} / ${H}` }}>
       {panels.map((p, i) => (
