@@ -209,15 +209,30 @@ function Visualiser() {
         return { art: a, offers }
       })
       .filter((p) => p.offers.length)
-    // Six pieces covering as many panel counts as possible, so the layout step has something to show
-    const panelCount = (p: (typeof all)[number]) => arrange(defaultOffer(p.art, p.offers).layout.shape, 'overall', 1, 1).panels.length
-    const picked: typeof all = []
+    // Six different-looking pieces: one per panel count (1 to 5) where possible, featured pieces first,
+    // never the same design twice (e.g. "Black & Gold Leaves" and "… Trio") and, where possible,
+    // each from a different collection.
+    type Piece = (typeof all)[number]
+    const ranked = [...all].sort((a, b) => Number(b.art.featured) - Number(a.art.featured))
+    const panelCount = (p: Piece) => arrange(defaultOffer(p.art, p.offers).layout.shape, 'overall', 1, 1).panels.length
+    const design = (p: Piece) =>
+      p.art.title
+        .split(' · ')[0]
+        .toLowerCase()
+        .replace(/\b(trio|triptych|duo|quartet|set|column|cascade)\b/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+    const picked: Piece[] = []
+    const fits = (p: Piece, newCollection: boolean) =>
+      !picked.includes(p) &&
+      !picked.some((q) => design(q) === design(p)) &&
+      (!newCollection || !picked.some((q) => q.art.collection_id === p.art.collection_id))
     for (const n of [1, 2, 3, 4, 5]) {
-      const p = all.find((x) => panelCount(x) === n)
+      const p = ranked.find((x) => panelCount(x) === n && fits(x, true)) ?? ranked.find((x) => panelCount(x) === n && fits(x, false))
       if (p) picked.push(p)
     }
-    for (const p of all) if (picked.length < 6 && !picked.includes(p)) picked.push(p)
-    return picked.slice(0, 6).sort((a, b) => all.indexOf(a) - all.indexOf(b))
+    for (const newCollection of [true, false]) for (const p of ranked) if (picked.length < 6 && fits(p, newCollection)) picked.push(p)
+    return picked.slice(0, 6)
   }, [artworks, layouts])
   const [artIdx, setArtIdx] = useState(0)
   const [layoutId, setLayoutId] = useState<number | null>(null)
