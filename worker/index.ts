@@ -3,6 +3,7 @@ import { getSettings, mapArtwork, mapCollection, type App, type Ctx } from './li
 import { publicApi } from './public'
 import { adminApi } from './admin'
 import { serveUpload, shareImageUrl } from './images'
+import { trackApi } from './visitors'
 
 const app = new Hono<App>()
 
@@ -13,6 +14,7 @@ app.use(async (c, next) => {
   c.header('X-Frame-Options', 'SAMEORIGIN')
 })
 
+app.route('/api/track', trackApi)
 app.route('/api/admin', adminApi)
 app.route('/api', publicApi)
 app.all('/api/*', (c) => c.json({ error: 'Not found' }, 404))

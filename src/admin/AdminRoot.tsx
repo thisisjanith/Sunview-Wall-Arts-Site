@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type FormEvent } from 'react'
 import { NavLink, Outlet, Link, useLocation } from 'react-router'
 import { toast } from 'sonner'
-import { ExternalLink, Frame, Images, Inbox, LayoutDashboard, Library, LogOut, Ruler, Settings } from 'lucide-react'
+import { Activity, ExternalLink, Frame, Images, Inbox, LayoutDashboard, Library, LogOut, Ruler, Settings } from 'lucide-react'
 import { api, ApiError } from '../lib/api'
 import Logo from '../components/Logo'
 import { Spinner } from '../components/Loader'
@@ -22,6 +22,7 @@ const NAV = [
   { to: '/admin/collections', label: 'Collections', Icon: Library },
   { to: '/admin/sizes', label: 'Sizes & Prices', Icon: Ruler },
   { to: '/admin/requests', label: 'Orders & Enquiries', Icon: Inbox, badge: true },
+  { to: '/admin/visitors', label: 'Visitors', Icon: Activity },
   { to: '/admin/settings', label: 'Settings', Icon: Settings },
 ]
 

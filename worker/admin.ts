@@ -3,6 +3,7 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { getSettings, mapArtwork, mapCollection, mapLayout, mapRequest, rateLimit, SETTING_KEYS, str, uniqueSlug, type App, type ArtOption, type Ctx, type Env } from './lib'
 import { ensureAdmin, findAdmin, getSessionSecret, hashPassword, signToken, verifyPassword, verifyToken } from './auth'
 import { deleteImage, saveImagePair } from './images'
+import { visitorsAdmin } from './visitors'
 
 export const adminApi = new Hono<App>()
 
@@ -395,3 +396,6 @@ adminApi.get('/backup', async (c) => {
     },
   })
 })
+
+// ---------- Visitors ----------
+adminApi.route('/visitors', visitorsAdmin)

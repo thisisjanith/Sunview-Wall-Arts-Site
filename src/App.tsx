@@ -26,6 +26,7 @@ const AdminCollections = lazy(() => import('./admin/Collections'))
 const AdminLayouts = lazy(() => import('./admin/Layouts'))
 const AdminRequests = lazy(() => import('./admin/Requests'))
 const AdminSettings = lazy(() => import('./admin/Settings'))
+const AdminVisitors = lazy(() => import('./admin/Visitors'))
 
 const s = (el: ReactNode) => <Suspense fallback={<PageLoader />}>{el}</Suspense>
 
@@ -63,6 +64,7 @@ const router = createBrowserRouter([
       { path: 'collections', element: s(<AdminCollections />) },
       { path: 'sizes', element: s(<AdminLayouts />) },
       { path: 'requests', element: s(<AdminRequests />) },
+      { path: 'visitors', element: s(<AdminVisitors />) },
       { path: 'settings', element: s(<AdminSettings />) },
     ],
   },

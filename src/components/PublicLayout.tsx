@@ -7,6 +7,7 @@ import { WhatsAppIcon } from './BrandIcons'
 import { useLenis, useScrollOnNavigate } from '../hooks/useLenis'
 import { useSite } from '../lib/site'
 import { whatsappLink } from '../lib/format'
+import { useVisitTracking } from '../hooks/useVisitTracking'
 
 // Pages that already have their own WhatsApp buttons (or forms the bubble would cover on a phone)
 const NO_BUBBLE_ON_PHONE = /^\/(artwork|checkout|custom|contact|sizes)(\/|$)/
@@ -57,6 +58,7 @@ function FloatingWhatsApp() {
 export default function PublicLayout() {
   useLenis()
   useScrollOnNavigate()
+  useVisitTracking()
   const { error, reload } = useSite()
 
   return (
