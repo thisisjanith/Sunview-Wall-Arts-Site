@@ -68,7 +68,7 @@ export default function Gallery() {
 
   return (
     <>
-      <PageHeader eyebrow="The Sunview gallery" title="Find the piece for" script="your space" text="Every artwork is printed to order on premium canvas, framed and delivered ready to hang. Choose your layout and size on each piece." />
+      <PageHeader compact eyebrow="The Sunview gallery" title="Find the piece for" script="your space" text="Every artwork is printed to order on premium canvas, framed and delivered ready to hang. Choose your layout and size on each piece." />
 
       <div className="sticky top-16 z-30 border-y border-ink/[0.07] bg-ivory/90 backdrop-blur-xl">
         <div className="container-x flex flex-col gap-2.5 py-2.5 sm:gap-3 sm:py-3 lg:flex-row lg:items-center">
@@ -113,7 +113,7 @@ export default function Gallery() {
         </div>
       </div>
 
-      <section className="container-x py-12 sm:py-16">
+      <section className="container-x pb-12 pt-5 sm:py-16">
         {active && (
           <Reveal className="mb-12 max-w-2xl">
             <h2 className="text-4xl">{active.name}</h2>
@@ -132,10 +132,10 @@ export default function Gallery() {
           </div>
         ) : (
           <>
-            <p className="mb-8 text-sm text-stone">
+            <p className="mb-4 text-sm text-stone sm:mb-8">
               Showing {list.length} {list.length === 1 ? 'artwork' : 'artworks'}
             </p>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 md:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-12 md:grid-cols-3 xl:grid-cols-4">
               {list.map((a, i) => (
                 <Reveal key={a.id} delay={(i % 4) * 0.05} y={18}>
                   <ArtCard art={a} priority={i < 4} />
